@@ -75,16 +75,6 @@ jobs:
               if f.lower().endswith(".html") and os.path.isfile(os.path.join(tool_dir, f))
           )
 
-          # 保留 index.html 中符合格式 <li><a href="http...">文件名</a></li> 的行
-          # 这些行不受 Tool 目录内容影响，原样保留
-          http_pattern = re.compile(r'^\s*<li><a href="https?://[^"]*">.*</a></li>\s*$')
-          preserved = []
-          if os.path.exists(index_file):
-              with open(index_file, "r", encoding="utf-8") as f:
-                  for line in f:
-                      if http_pattern.match(line):
-                          preserved.append(line.strip())
-
           # 为 Tool 目录下所有 .html 文件生成统一格式的条目
           # <li><a href="./Tool/文件名.html">文件名</a></li>
           generated = [
@@ -92,16 +82,35 @@ jobs:
               for name in files
           ]
 
-          # 合并：保留的 http 条目 + 新生成的 Tool 条目，覆盖写入 index.html
-          all_lines = preserved + generated
+          # 匹配现有 index.html 中需要被替换的 Tool 行
+          # 仅匹配形如 <li><a href="./Tool/...">...</a></li> 的行
+          tool_pattern = re.compile(r'^\s*<li><a href="\./Tool/[^"]*">.*</a></li>\s*$')
+
+          new_lines = []
+          inserted = False
+
+          if os.path.exists(index_file):
+              with open(index_file, "r", encoding="utf-8") as f:
+                  for line in f:
+                      if tool_pattern.match(line):
+                          # 在第一处匹配位置插入新生成的 Tool 列表，并跳过所有旧 Tool 行
+                          if not inserted:
+                              new_lines.extend(generated)
+                              inserted = True
+                          continue
+                      # 非 Tool 行原样保留（包括 http 链接、其他 HTML 内容等）
+                      new_lines.append(line.rstrip("\n"))
+
+          # 若原文件不存在或没有任何 Tool 行，则把列表追加到末尾
+          if not inserted:
+              new_lines.extend(generated)
 
           with open(index_file, "w", encoding="utf-8") as f:
-              f.write("\n".join(all_lines))
-              if all_lines:
+              f.write("\n".join(new_lines))
+              if new_lines:
                   f.write("\n")
 
-          print(f"Wrote {len(generated)} Tool entries to {index_file}")
-          print(f"Preserved {len(preserved)} http entries")
+          print(f"Replaced Tool list with {len(generated)} entries in {index_file}")
           PYEOF
 
       - name: Commit and push
