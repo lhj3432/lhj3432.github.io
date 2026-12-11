@@ -24,7 +24,7 @@
         :root {
             --bg: #f6f8fc;
             --text: #1b2334;
-            --muted: #8a95a8;
+--muted: #8a95a8;
             --card-bg: #ffffff;
             --border: #e7ebf3;
             --accent: #3b6cf6;
@@ -50,7 +50,7 @@
             --accent: #7aa5ff;
             --accent-2: #a78bfa;
             --accent-soft: #17253e;
-            --field-bg: #121b2c;
+--field-bg: #121b2c;
             --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 14px 32px -16px rgba(0, 0, 0, .7);
             --shadow-hover: 0 6px 14px rgba(0, 0, 0, .4), 0 24px 48px -20px rgba(59, 130, 246, .45);
             --glow1: rgba(99, 102, 241, .2);
@@ -73,7 +73,7 @@
             -webkit-font-smoothing: antialiased;
             -webkit-tap-highlight-color: transparent;
             transition: background-color .35s ease, color .35s ease;
-            overflow-x: hidden;
+overflow-x: hidden;
         }
 
         body::before, body::after {
@@ -109,7 +109,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 24px;
-            padding: 62px 0 30px;
+padding: 62px 0 30px;
             animation: rise .6s both;
         }
         .hero-main { display: flex; align-items: center; gap: 16px; min-width: 0; }
@@ -132,7 +132,7 @@
                 linear-gradient(#fff, #fff) left  top    / 10px 10px no-repeat,
                 linear-gradient(#fff, #fff) right top    / 10px 10px no-repeat,
                 linear-gradient(#fff, #fff) left  bottom / 10px 10px no-repeat,
-                linear-gradient(#fff, #fff) right bottom / 10px 10px no-repeat;
+linear-gradient(#fff, #fff) right bottom / 10px 10px no-repeat;
             opacity: .95;
         }
         .brand::after {
@@ -146,6 +146,49 @@
 
         h1 { font-size: 26px; font-weight: 700; letter-spacing: .01em; margin: 0 0 5px; line-height: 1.3; }
         .tagline { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+
+        /* 标题行：标题文字 + 刷新按钮 */
+        .title-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .title-row h1 { min-width: 0; }
+
+        /* 清除缓存并重新加载当前页面 */
+        .refresh-btn {
+            flex: 0 0 auto;
+            width: 30px;
+            height: 30px;
+            display: inline-flex;
+            align-items: center;
+justify-content: center;
+            padding: 0;
+            border: 1px solid var(--btn-border);
+            border-radius: 9px;
+            background: var(--btn-bg);
+            color: var(--muted);
+            cursor: pointer;
+            box-shadow: 0 2px 8px -4px var(--btn-shadow);
+            transition: color .2s ease, border-color .2s ease, background-color .2s ease,
+                        transform .2s ease, opacity .2s ease;
+        }
+        .refresh-btn svg { width: 15px; height: 15px; display: block; }
+        .refresh-btn:hover {
+            color: var(--accent);
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+        .refresh-btn:active { transform: translateY(0); }
+        .refresh-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .refresh-btn.is-busy { cursor: progress; opacity: .75; }
+        .refresh-btn.is-busy svg { animation: spin .9s linear infinite; }
+
+        @keyframes spin {
+from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
 
         .stat {
             flex: 0 0 auto;
@@ -171,8 +214,7 @@
         }
         .stat-label { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
         .stat-label b { display: block; color: var(--text); font-weight: 600; font-size: 13px; }
-
-        /* ===== 搜索 ===== */
+/* ===== 搜索 ===== */
         .toolbar { margin-bottom: 18px; animation: rise .6s .08s both; }
 
         .search {
@@ -204,7 +246,7 @@
         .search-mark::after {
             content: "";
             position: absolute;
-            right: -5px; bottom: -3px;
+right: -5px; bottom: -3px;
             width: 6px;
             border-top: 1.7px solid var(--muted);
             transform: rotate(45deg);
@@ -235,7 +277,7 @@
             flex: 0 0 auto;
             width: 24px; height: 24px;
             display: flex; align-items: center; justify-content: center;
-            border: 0;
+border: 0;
             border-radius: 50%;
             background: var(--accent-soft);
             color: var(--accent);
@@ -265,7 +307,7 @@
             counter-increment: tool;
             min-width: 0;
             animation: rise .5s both;
-            animation-delay: calc(var(--i, 0) * 32ms + .14s);
+animation-delay: calc(var(--i, 0) * 32ms + .14s);
         }
         /* 过滤时保留计数盒子（不可见、不占位），使序号始终对应列表原始位置 */
         .grid > li.is-hidden {
@@ -295,7 +337,7 @@
         /* 序号：沿用初始版的 CSS 计数器，显示在文字左侧，增删列表项自动重排 */
         .grid > li > a::before {
             content: counter(tool);
-            flex: 0 0 20px;
+flex: 0 0 20px;
             text-align: right;
             font-size: 12.5px;
             font-weight: 500;
@@ -322,8 +364,7 @@
         .grid > li > a:hover::before { color: var(--accent); }
         .grid > li > a:hover::after { opacity: 1; }
         .grid > li > a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
-        .name {
+.name {
             flex: 1 1 auto;
             min-width: 0;
             font-size: 14.3px;
@@ -352,7 +393,7 @@
             border-right: 1.6px solid currentColor;
             transform: rotate(45deg);
             margin-left: -3px;
-        }
+}
         .grid > li > a:hover .go {
             color: #fff;
             border-color: transparent;
@@ -389,7 +430,7 @@
             right: 18px;
             z-index: 9999;
             width: 42px;
-            height: 42px;
+height: 42px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -410,8 +451,7 @@
         .theme-toggle .icon-moon { display: block; }
         [data-theme="dark"] .theme-toggle .icon-sun { display: block; }
         [data-theme="dark"] .theme-toggle .icon-moon { display: none; }
-
-        @keyframes rise {
+@keyframes rise {
             from { opacity: 0; transform: translateY(14px); }
             to   { opacity: 1; transform: translateY(0); }
         }
@@ -435,12 +475,12 @@
             .name { font-size: 13.6px; }
         }
         @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+*, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
         }
     </style>
     <noscript><style>
         /* 未启用脚本时：保留可点击的列表，隐藏依赖脚本的统计与搜索控件 */
-        .stat, .toolbar, footer.footer { display: none; }
+        .stat, .toolbar, footer.footer, .refresh-btn { display: none; }
         .hero { padding-bottom: 24px; }
     </style></noscript>
 </head>
@@ -456,7 +496,7 @@
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4.5"></circle>
-            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+<path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
         </svg>
     </button>
 
@@ -465,7 +505,17 @@
             <div class="hero-main">
                 <div class="brand" aria-hidden="true"></div>
                 <div>
-                    <h1>个人实用工具集</h1>
+                    <div class="title-row">
+                        <h1>个人实用工具集</h1>
+                        <button id="refreshBtn" class="refresh-btn" type="button"
+                                aria-label="清除缓存并重新加载页面" title="清除缓存并重新加载页面">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 12a9 9 0 1 1-3.2-6.9"></path>
+                                <path d="M21 3v6h-6"></path>
+                            </svg>
+                        </button>
+</div>
                     <p class="tagline">常用工具与项目入口·新标签页打开·随点随用</p>
                 </div>
             </div>
@@ -486,8 +536,8 @@
         </section>
 
         <!-- ==================================================================
-             【↓↓↓ · 工具清单 · ↓↓↓】 
-    写法：<li><a href="链接">工具名称</a></li>  链接含 & 时建议写成 &amp;
+             【↓↓↓ · 工具清单 · ↓↓↓】
+写法：<li><a href="链接">工具名称</a></li>  链接含 & 时建议写成 &amp;
              【↓↓↓ · 工具清单 · ↓↓↓】 ================================================================== -->
 
         <ol class="grid" id="grid">
@@ -506,7 +556,7 @@
 <li><a href="./Tool/李跳跳自定义规则工具.html">李跳跳自定义规则工具</a></li>
 <li><a href="./Tool/追剧进度管理器.html">追剧进度管理器</a></li>
             <li><a href="https://gh-proxy.at9.net/https://github.com/lhj1618GitHub/js">浏览器日常脚本-Github</a></li>
-            <li><a href="http://127.0.0.1:8888/">连接GKD设备-创建快照规则-url</a></li>
+<li><a href="http://127.0.0.1:8888/">连接GKD设备-创建快照规则-url</a></li>
             <li><a href="https://gh-proxy.at9.net/https://github.com/lhj1618GitHub/WebToApk">将html/url打包成apk-Github</a></li>
             <li><a href="https://gh-proxy.at9.net/https://github.com/lhj3432/Xime-lite">Xime-lite(曦码输入法离线精简版)-Github</a></li>
             <li><a href="https://gh-proxy.at9.net/https://github.com/lhj3432/FilesManager">本地文件管理器(可编辑文本/图片)-Github</a></li>
@@ -525,7 +575,7 @@
         <footer class="footer">
             <span>点击卡片将在新标签页打开</span>
             <span class="sep">·</span>
-            <span>按 <b>/</b> 快速搜索，<b>Esc</b> 清空</span>
+<span>按 <b>/</b> 快速搜索，<b>Esc</b> 清空</span>
             <span class="sep">·</span>
             <span>主题偏好自动保存</span>
         </footer>
@@ -555,8 +605,7 @@
                 var nameEl = document.createElement('span');
                 nameEl.className = 'name';
                 nameEl.textContent = name;
-
-                var go = document.createElement('span');
+var go = document.createElement('span');
                 go.className = 'go';
                 go.setAttribute('aria-hidden', 'true');
 
@@ -580,7 +629,7 @@
             }
             function applyTheme(theme) {
                 if (theme === 'dark') html.setAttribute('data-theme', 'dark');
-                else html.removeAttribute('data-theme');
+else html.removeAttribute('data-theme');
                 if (btn) btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
             }
 
@@ -600,7 +649,61 @@
                 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
                     var stored = null;
                     try { stored = localStorage.getItem(KEY); } catch (err) {}
-                    if (stored !== 'dark' && stored !== 'light') applyTheme(e.matches ? 'dark' : 'light');
+if (stored !== 'dark' && stored !== 'light') applyTheme(e.matches ? 'dark' : 'light');
+                });
+            }
+
+            /* ===== 刷新：清缓存 + 重新加载当前页面 ===== */
+            var refreshBtn = document.getElementById('refreshBtn');
+
+            /* 刷新后把 URL 上的临时参数 _r 去掉，保持地址栏干净 */
+            try {
+                var cur = new URL(location.href);
+                if (cur.searchParams.has('_r')) {
+                    cur.searchParams.delete('_r');
+                    history.replaceState(null, '', cur.href);
+                }
+            } catch (e) {}
+
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', function () {
+                    if (refreshBtn.classList.contains('is-busy')) return;
+                    refreshBtn.classList.add('is-busy');
+
+                    var jobs = [];
+
+                    /* 清空 Cache Storage（离线/PWA 缓存的页面与资源） */
+                    if (window.caches && caches.keys) {
+                        jobs.push(
+                            caches.keys().then(function (keys) {
+return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+                            })
+                        );
+                    }
+
+                    /* 注销 Service Worker，避免它继续返回旧文件 */
+                    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+                        jobs.push(
+                            navigator.serviceWorker.getRegistrations().then(function (regs) {
+                                return Promise.all(regs.map(function (r) { return r.unregister(); }));
+                            })
+                        );
+                    }
+
+                    /* 主题偏好存在 localStorage，属于用户设置，不清除 */
+                    Promise.all(jobs.map(function (p) { return p.catch(function () {}); }))
+                        .then(function () { reloadFresh(); }, reloadFresh);
+
+                    /* 带时间戳重新请求，绕开浏览器 HTTP 缓存 */
+                    function reloadFresh() {
+                        try {
+                            var u = new URL(location.href);
+u.searchParams.set('_r', Date.now());
+                            location.replace(u.href);
+                        } catch (e) {
+                            location.reload();
+                        }
+                    }
                 });
             }
 
