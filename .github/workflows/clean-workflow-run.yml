@@ -1,4 +1,4 @@
-name: Purge All Workflow Runs
+name: Clean All Workflow Runs
 
 on:
   workflow_dispatch:   # 仅手动触发，不会自动运行
