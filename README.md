@@ -12,4 +12,5 @@
 1. [将本地html文件发布到独立GithubPages](./Tool/将本地html文件发布到独立GithubPages.html)
 1. [文本编辑器](./Tool/文本编辑器.html)
 1. [李跳跳自定义规则工具](./Tool/李跳跳自定义规则工具.html)
+1. [离线输入法精简版_xime-lite](./Tool/离线输入法精简版_xime-lite.html)
 1. [追剧进度管理器](./Tool/追剧进度管理器.html)
