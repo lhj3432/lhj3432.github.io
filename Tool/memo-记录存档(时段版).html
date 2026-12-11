@@ -23,6 +23,10 @@
             font-size: 18px;
             margin: 10px 0 12px;
             color: #fff;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            cursor: default;
         }
         .tab-bar {
             display: flex;
@@ -291,7 +295,7 @@
     </style>
 </head>
 <body>
-    <div class="title">记录</div>
+    <div class="title" id="pageTitle">记录</div>
     <div class="tab-bar">
         <button class="tab-btn active" onclick="switchPage('add')">新增记录</button>
         <button class="tab-btn" onclick="switchPage('search')">查询记录</button>
@@ -374,6 +378,9 @@
     <!-- 编辑记录弹窗 -->
     <div id="editModal" style="display: none;"></div>
 <script>
+/* ========== 固定备份文件名（导出/自动导入共用） ========== */
+const BACKUP_FILE_NAME = 'memo-记录存档(时段版).json';
+
 let records = JSON.parse(localStorage.getItem('repairRecords')) || [];
 let currentEditIndex = -1;
 
@@ -429,6 +436,87 @@ window.onload = function () {
     calcElems.forEach(el => el.addEventListener('input', calcMinutes));
     autoResize.call(contentTextarea);
     autoResize.call(remarkTextarea);
+
+    // 标题连点三次 → 自动从同目录导入备份
+    bindTitleTripleClick();
+}
+
+/* ================== 标题三连击自动导入 ================== */
+let titleClickCount = 0;
+let titleClickTimer = null;
+
+function bindTitleTripleClick() {
+    const titleEl = document.getElementById('pageTitle');
+    if (!titleEl) return;
+    titleEl.addEventListener('click', function () {
+        titleClickCount++;
+        if (titleClickTimer) clearTimeout(titleClickTimer);
+        if (titleClickCount >= 3) {
+            titleClickCount = 0;
+            autoImportFromRepo();
+            return;
+        }
+        titleClickTimer = setTimeout(function () {
+            titleClickCount = 0;
+        }, 900);
+    });
+}
+
+// 从仓库同目录读取固定名称的备份文件
+function autoImportFromRepo() {
+    const url = './' + encodeURI(BACKUP_FILE_NAME) + '?t=' + Date.now();
+    fetch(url, { cache: 'no-store' })
+        .then(res => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        })
+        .then(arr => {
+            mergeRecordsFromArray(arr, '自动导入');
+        })
+        .catch(err => {
+            alert('自动导入失败：' + err.message +
+                '\n\n请确认网页同目录下存在备份文件：\n' + BACKUP_FILE_NAME +
+                '\n（若在本地 file:// 方式打开，浏览器可能禁止读取，请使用 http 服务或 GitHub Pages 访问）');
+        });
+}
+
+/* ================== 通用：把数组合并进现有记录 ================== */
+function mergeRecordsFromArray(arr, sourceLabel) {
+    if (!Array.isArray(arr)) {
+        alert('文件解析失败，请选择本工具导出的 JSON 备份文件！');
+        return;
+    }
+    arr = arr
+        .filter(x => x && typeof x === 'object' && !Array.isArray(x))
+        .map(normalizeRecord);
+    if (arr.length === 0) {
+        alert('备份文件中没有有效记录');
+        return;
+    }
+    // 本地已有数据时才提示确认；本地为空直接导入
+    if (records.length > 0) {
+        if (!confirm(`检测到备份文件（${sourceLabel}）中 ${arr.length} 条记录，当前已有 ${records.length} 条。\n\n确定：合并导入（保留现有记录，按 ID 自动去重）\n取消：放弃导入`)) {
+            return;
+        }
+    }
+    const existIds = new Set(records.map(r => String(r.id)));
+    let added = 0;
+    arr.forEach(r => {
+        if (!existIds.has(String(r.id))) {
+            records.push(r);
+            existIds.add(String(r.id));
+            added++;
+        }
+    });
+    // 按开始时间倒序排列
+    records.sort((a, b) => {
+        const ta = `${a.startDate || ''} ${a.startTime || ''}`;
+        const tb = `${b.startDate || ''} ${b.startTime || ''}`;
+        return tb.localeCompare(ta);
+    });
+    localStorage.setItem('repairRecords', JSON.stringify(records));
+    queryData();
+    alert(`导入完成：新增 ${added} 条，跳过重复 ${arr.length - added} 条。`);
 }
 
 // 新增表单重置：弹出确认，确认后恢复默认
@@ -900,7 +988,7 @@ function resetQuery() {
 
 /* ================== 导出 / 导入 备份 ================== */
 
-// 导出：把全部记录保存为 JSON 文件
+// 导出：把全部记录保存为固定名称的 JSON 文件
 function exportRecords() {
     if (!records || records.length === 0) {
         alert('当前没有可导出的记录');
@@ -909,12 +997,9 @@ function exportRecords() {
     const data = JSON.stringify(records, null, 2);
     const blob = new Blob([data], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
-    const now = new Date();
-    const pad = n => String(n).padStart(2, '0');
-    const stamp = `${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
     const a = document.createElement('a');
     a.href = url;
-    a.download = `记录备份_${stamp}.json`;
+    a.download = BACKUP_FILE_NAME;   // 固定文件名
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -955,39 +1040,11 @@ function handleImportFile(e) {
         let arr;
         try {
             arr = JSON.parse(ev.target.result);
-            if (!Array.isArray(arr)) throw new Error('not array');
         } catch (err) {
             alert('文件解析失败，请选择本工具导出的 JSON 备份文件！');
             return;
         }
-        arr = arr
-            .filter(x => x && typeof x === 'object' && !Array.isArray(x))
-            .map(normalizeRecord);
-        if (arr.length === 0) {
-            alert('备份文件中没有有效记录');
-            return;
-        }
-        if (!confirm(`检测到 ${arr.length} 条记录，当前已有 ${records.length} 条。\n\n确定：合并导入（保留现有记录，按 ID 自动去重）\n取消：放弃导入`)) {
-            return;
-        }
-        const existIds = new Set(records.map(r => String(r.id)));
-        let added = 0;
-        arr.forEach(r => {
-            if (!existIds.has(String(r.id))) {
-                records.push(r);
-                existIds.add(String(r.id));
-                added++;
-            }
-        });
-        // 按开始时间倒序排列
-        records.sort((a, b) => {
-            const ta = `${a.startDate || ''} ${a.startTime || ''}`;
-            const tb = `${b.startDate || ''} ${b.startTime || ''}`;
-            return tb.localeCompare(ta);
-        });
-        localStorage.setItem('repairRecords', JSON.stringify(records));
-        queryData();
-        alert(`导入完成：新增 ${added} 条，跳过重复 ${arr.length - added} 条。`);
+        mergeRecordsFromArray(arr, '手动导入');
     };
     reader.readAsText(file, 'utf-8');
 }
