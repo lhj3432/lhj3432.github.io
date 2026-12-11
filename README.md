@@ -1,4 +1,4 @@
-## Tool目录列表 - [lhj3432.github.io](https://lhj3432.github.io/) - [返回主仓](https://github.com/lhj3432/lhj3432.github.io)
+## Tool目录列表 - [GithubPages](https://lhj3432.github.io/) - [返回主仓](https://github.com/lhj3432/lhj3432.github.io)
 
 1. [Car-车辆加油和消费记录](./Tool/Car-车辆加油和消费记录.html)
 1. [GKD订阅文件可视化工具](./Tool/GKD订阅文件可视化工具.html)
