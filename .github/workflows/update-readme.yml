@@ -1,4 +1,4 @@
-name: Update Tool README
+name: Update readme
 
 on:
   push:
