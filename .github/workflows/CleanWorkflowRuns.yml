@@ -1,0 +1,56 @@
+name: Cleanup Successful Workflow Runs
+
+on:
+  workflow_run:
+    workflows: ["Up Pages", "Update Tool README"]
+    types:
+      - completed
+
+# 防止多个工作流同时完成时并发触发多次清理
+concurrency:
+  group: cleanup-successful-runs
+  cancel-in-progress: false
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait until all workflow runs stop
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          echo "Waiting for all workflow runs to complete..."
+          while true; do
+            in_progress=$(gh api "repos/$REPO/actions/runs?status=in_progress" --jq '.total_count')
+            queued=$(gh api "repos/$REPO/actions/runs?status=queued" --jq '.total_count')
+            if [ "$in_progress" -eq 0 ] && [ "$queued" -eq 0 ]; then
+              echo "All runs have stopped."
+              break
+            fi
+            echo "Still running: in_progress=$in_progress, queued=$queued. Retrying in 10s..."
+            sleep 10
+          done
+
+      - name: Delete all successful historical runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          CURRENT_RUN_ID: ${{ github.run_id }}
+        run: |
+          echo "Fetching and deleting all successful runs (excluding current run $CURRENT_RUN_ID)..."
+          gh api --paginate "repos/$REPO/actions/runs?per_page=100" \
+            --jq '.workflow_runs[] | select(.conclusion == "success") | .id' \
+          | while read -r run_id; do
+              if [ "$run_id" != "$CURRENT_RUN_ID" ]; then
+                echo "Deleting run ID: $run_id"
+                gh api -X DELETE "repos/$REPO/actions/runs/$run_id" --silent || true
+              else
+                echo "Skipping current run ID: $run_id"
+              fi
+            done
+          echo "Cleanup finished."
