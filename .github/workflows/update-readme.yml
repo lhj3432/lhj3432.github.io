@@ -57,16 +57,63 @@ jobs:
           print(f"Wrote {len(files)} HTML entries to {readme}")
           PYEOF
 
+      - name: Regenerate root index.html
+        run: |
+          python3 << 'PYEOF'
+          import os, sys, re
+
+          tool_dir = "Tool"
+          index_file = "index.html"
+
+          if not os.path.isdir(tool_dir):
+              print(f"Directory not found: {tool_dir}", file=sys.stderr)
+              sys.exit(1)
+
+          # 目录下第一级的 .html 文件，按名称排序
+          files = sorted(
+              f for f in os.listdir(tool_dir)
+              if f.lower().endswith(".html") and os.path.isfile(os.path.join(tool_dir, f))
+          )
+
+          # 保留 index.html 中符合格式 <li><a href="http...">文件名</a></li> 的行
+          # 这些行不受 Tool 目录内容影响，原样保留
+          http_pattern = re.compile(r'^\s*<li><a href="https?://[^"]*">.*</a></li>\s*$')
+          preserved = []
+          if os.path.exists(index_file):
+              with open(index_file, "r", encoding="utf-8") as f:
+                  for line in f:
+                      if http_pattern.match(line):
+                          preserved.append(line.strip())
+
+          # 为 Tool 目录下所有 .html 文件生成统一格式的条目
+          # <li><a href="./Tool/文件名.html">文件名</a></li>
+          generated = [
+              f'<li><a href="./Tool/{name}">{os.path.splitext(name)[0]}</a></li>'
+              for name in files
+          ]
+
+          # 合并：保留的 http 条目 + 新生成的 Tool 条目，覆盖写入 index.html
+          all_lines = preserved + generated
+
+          with open(index_file, "w", encoding="utf-8") as f:
+              f.write("\n".join(all_lines))
+              if all_lines:
+                  f.write("\n")
+
+          print(f"Wrote {len(generated)} Tool entries to {index_file}")
+          print(f"Preserved {len(preserved)} http entries")
+          PYEOF
+
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add README.md
+          git add README.md index.html
 
           if git diff --cached --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "chore: update root README [skip ci]"
+            git commit -m "chore: update root README and index.html [skip ci]"
             git push
           fi
