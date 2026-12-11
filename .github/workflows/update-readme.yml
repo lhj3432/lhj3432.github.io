@@ -4,7 +4,6 @@ on:
   push:
     paths:
       - "Tool/**"
-      - "!Tool/readme.md"   # 排除自身提交，避免无限触发
   workflow_dispatch:
 
 permissions:
@@ -17,13 +16,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Regenerate Tool/readme.md
+      - name: Regenerate root readme.md
         run: |
           python3 << 'PYEOF'
           import os, sys
 
           tool_dir = "Tool"
-          readme = os.path.join(tool_dir, "readme.md")
+          readme = "readme.md"
 
           if not os.path.isdir(tool_dir):
               print(f"Directory not found: {tool_dir}", file=sys.stderr)
@@ -59,11 +58,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add Tool/readme.md
+          git add readme.md
 
           if git diff --cached --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "chore: update Tool readme [skip ci]"
+            git commit -m "chore: update root readme [skip ci]"
             git push
           fi
