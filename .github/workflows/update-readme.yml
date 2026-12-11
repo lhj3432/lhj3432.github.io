@@ -42,8 +42,12 @@ jobs:
                       if line.startswith("#"):
                           preserved.append(line.rstrip("\n"))
 
-          # 生成列表，数字 1 固定不变，链接指向 Tool/ 下的实际文件
-          lines = preserved + [f"1. [{name}](./Tool/{name})" for name in files]
+          # 生成列表，数字 1 固定不变；
+          # 中括号内显示去掉 .html 后缀的文件名，链接仍指向实际文件
+          lines = preserved + [
+              f"1. [{os.path.splitext(name)[0]}](./Tool/{name})"
+              for name in files
+          ]
 
           with open(readme, "w", encoding="utf-8") as f:
               f.write("\n".join(lines))
