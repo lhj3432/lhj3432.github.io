@@ -2,7 +2,7 @@ name: Cleanup Successful Workflow Runs
 
 on:
   workflow_run:
-    workflows: ["Up Pages", "Update Tool README"]
+    workflows: ["UpPages", "Update readme"]
     types:
       - completed
 
