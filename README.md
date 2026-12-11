@@ -4,7 +4,6 @@
 1. [GKD订阅文件可视化工具](./Tool/GKD订阅文件可视化工具.html)
 1. [GitHub项目版本检测与下载](./Tool/GitHub项目版本检测与下载.html)
 1. [Gitee仓库管理器](./Tool/Gitee仓库管理器.html)
-1. [Shizuku-能调用系统API的APP](./Tool/Shizuku-能调用系统API的APP.html)
 1. [json5格式化查错工具](./Tool/json5格式化查错工具.html)
 1. [memo-记录存档(时段版)](./Tool/memo-记录存档(时段版).html)
 1. [书签有效性检测](./Tool/书签有效性检测.html)
