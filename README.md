@@ -1,5 +1,6 @@
 ## 工具列表
 1. [Car-车辆加油和消费记录](./Tool/Car-车辆加油和消费记录.html)
+1. [GitHub项目版本检测与下载](./Tool/GitHub项目版本检测与下载.html)
 1. [Gitee仓库管理器](./Tool/Gitee仓库管理器.html)
 1. [书签有效性检测](./Tool/书签有效性检测.html)
 1. [出勤和薪资计算](./Tool/出勤和薪资计算.html)
