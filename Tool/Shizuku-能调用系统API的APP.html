@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#2f7ef6">
+    <title>Shizuku · Android 17 兼容版</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232f7ef6'/%3E%3Cpath d='M32 10c0 0-15 16.6-15 26.7a15 15 0 0 0 30 0C47 26.6 32 10 32 10z' fill='white'/%3E%3C/svg%3E">
+    <style>
+        * { box-sizing: border-box; }
+        :root {
+            --bg: #f4f7fd;
+            --text: #1b2233;
+            --muted: #7d899e;
+            --card: #ffffff;
+            --border: #e6eaf2;
+            --accent: #2f7ef6;
+            --accent2: #5a5cf6;
+            --soft: #eaf2ff;
+            --warn-bg: #fff7e8;
+            --warn-border: #ffdca8;
+            --warn-text: #9a5b00;
+            --shadow: 0 1px 2px rgba(16,24,40,.03), 0 12px 28px -18px rgba(16,24,40,.25);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0b1120;
+                --text: #e8edf7;
+                --muted: #8795ac;
+                --card: #141d2e;
+                --border: #26334a;
+                --accent: #66a6ff;
+                --accent2: #8f8cff;
+                --soft: #18263f;
+                --warn-bg: #2a2213;
+                --warn-border: #5c4520;
+                --warn-text: #f2c777;
+                --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 28px -18px rgba(0,0,0,.8);
+            }
+        }
+        html { -webkit-text-size-adjust: 100%; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 34px 16px calc(38px + env(safe-area-inset-bottom));
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                         "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+            -webkit-font-smoothing: antialiased;
+            line-height: 1.6;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            z-index: -1;
+            top: -220px; left: 50%;
+            width: 560px; height: 460px;
+            transform: translateX(-50%);
+            background: radial-gradient(circle, rgba(47,126,246,.18), transparent 68%);
+            pointer-events: none;
+        }
+        .wrap { max-width: 540px; margin: 0 auto; }
+
+        /* 头部 */
+        .hero { text-align: center; margin-bottom: 26px; }
+        .app-icon {
+            width: 68px; height: 68px;
+            margin: 0 auto 16px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 20px;
+            background: linear-gradient(140deg, #2f7ef6, #4f6ef6 55%, #6d5cf6);
+            color: #fff;
+            box-shadow: 0 12px 26px -10px rgba(47,126,246,.75), inset 0 1px 0 rgba(255,255,255,.35);
+        }
+        h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; letter-spacing: .01em; }
+        .subtitle { margin: 0; color: var(--muted); font-size: 13.5px; }
+        .tag {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--soft);
+            color: var(--accent);
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+
+        /* 下载卡片 */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 14px;
+        }
+        .download { text-align: center; padding: 22px 18px; }
+        .version-line {
+            display: flex; flex-wrap: wrap;
+            justify-content: center; align-items: center; gap: 8px;
+            font-size: 12.5px; color: var(--muted);
+            margin-bottom: 16px;
+        }
+        .version-line b { color: var(--text); font-size: 14px; font-weight: 700; }
+        .version-line .sep { opacity: .5; }
+        #syncTag {
+            display: none;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: #e8f8ee;
+            color: #1a8a4a;
+            font-size: 10.5px;
+            font-weight: 600;
+        }
+        @media (prefers-color-scheme: dark) {
+            #syncTag { background: #17382a; color: #6ee7a8; }
+        }
+        #syncTag.show { display: inline-block; }
+        .btn {
+            display: flex; align-items: center; justify-content: center;
+            width: 100%;
+            min-height: 50px;
+            padding: 12px 18px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 10px 24px -10px rgba(47,126,246,.85);
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -10px rgba(47,126,246,.95); }
+        .btn:active { transform: translateY(0); }
+        .notice {
+            display: flex; align-items: flex-start; gap: 7px;
+            margin: 14px 0 0;
+            padding: 10px 12px;
+            border: 1px solid var(--warn-border);
+            border-radius: 11px;
+            background: var(--warn-bg);
+            color: var(--warn-text);
+            font-size: 12px;
+            text-align: left;
+            line-height: 1.55;
+        }
+        .notice b { font-weight: 700; }
+        .notice span { min-width: 0; }
+        .notice-icon {
+            flex: 0 0 16px;
+            width: 16px; height: 16px;
+            margin-top: 2px;
+            border-radius: 50%;
+            background: var(--warn-text);
+            color: var(--warn-bg);
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 16px;
+            text-align: center;
+        }
+        .alt-links {
+            display: flex; flex-wrap: wrap;
+            justify-content: center; gap: 8px 18px;
+            margin-top: 14px;
+        }
+        .alt-links a {
+            color: var(--accent);
+            font-size: 12.5px;
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+        }
+        .alt-links a:hover { border-bottom-color: var(--accent); }
+
+        /* 分区标题 */
+        h2 {
+            margin: 0 0 12px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: .02em;
+        }
+        .features { list-style: none; margin: 0; padding: 0; }
+        .features li {
+            position: relative;
+            padding: 7px 0 7px 18px;
+            font-size: 13.2px;
+            color: var(--text);
+        }
+        .features li::before {
+            content: "";
+            position: absolute; left: 2px; top: 15px;
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+        }
+        .features li span { color: var(--muted); }
+
+        .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+        .steps li {
+            position: relative;
+            counter-increment: step;
+            padding: 7px 0 7px 32px;
+            font-size: 13.2px;
+            color: var(--text);
+        }
+        .steps li::before {
+            content: counter(step);
+            position: absolute; left: 0; top: 6px;
+            width: 20px; height: 20px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%;
+            background: var(--soft);
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .steps li span { color: var(--muted); }
+
+        .info { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 12.8px; }
+        .info dt { color: var(--muted); }
+        .info dd { margin: 0; text-align: right; word-break: break-all; font-variant-numeric: tabular-nums; }
+
+        footer {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 11.5px;
+            color: var(--muted);
+            line-height: 1.9;
+        }
+        footer a { color: var(--accent); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        @media (max-width: 360px) {
+            body { padding-left: 12px; padding-right: 12px; }
+            .card { padding: 16px; }
+            h1 { font-size: 21px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header class="hero">
+            <div class="app-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M12 2.4c0 0-6.8 7.6-6.8 12.2a6.8 6.8 0 0 0 13.6 0C18.8 10 12 2.4 12 2.4z"/></svg>
+            </div>
+            <h1>Shizuku</h1>
+            <p class="subtitle">Android 17 兼容版 · 免 Root 高权限桥梁</p>
+            <span class="tag">13.6.1 · 基于 RikkaApps/Shizuku v13.6.0</span>
+        </header>
+
+        <section class="card download">
+            <div class="version-line">
+                最新版本 <b id="versionText">13.6.1-main2</b>
+                <span class="sep">·</span>
+                <span id="sizeText">2.5 MB</span>
+                <span class="sep">·</span>
+                <span id="dateText">2026-12-05</span>
+                <span id="syncTag">已同步 GitHub</span>
+            </div>
+            <a class="btn" id="downloadBtn"
+               href="https://github.com/lhj3432/Shizuku/releases/download/v13.6.1-main2/shizuku-13.6.1-android17.apk">
+                下载安装包 · APK
+            </a>
+            <p class="notice"><span class="notice-icon" aria-hidden="true">!</span><span><b>安装注意：</b>本版本使用 debug 签名，与官方版不同。若设备已安装官方 Shizuku，请先卸载再安装，无法直接覆盖升级。</span></p>
+            <div class="alt-links">
+                <a id="proxyLink"
+                   href="https://gh-proxy.at9.net/https://github.com/lhj3432/Shizuku/releases/download/v13.6.1-main2/shizuku-13.6.1-android17.apk">代理下载</a>
+                <a href="https://github.com/lhj3432/Shizuku/releases">全部版本</a>
+                <a href="https://github.com/lhj3432/Shizuku">源仓库</a>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>这个版本解决了什么</h2>
+            <ul class="features">
+                <li>修复 Android 17 授权 <span>· 解决「授权应用管理」列表为空、新授权静默失败</span></li>
+                <li>反射兼容方案 <span>· 按「方法名 + 参数类型」查找平台方法，兼容新旧返回类型</span></li>
+                <li>覆盖关键路径 <span>· 授权列表、服务发现与 Binder 推送全部改走兼容层</span></li>
+                <li>保留 targetSdk 36 <span>· 避免 Android 17 本地网络保护封锁 mDNS 与局域网 socket</span></li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>快速上手</h2>
+            <ol class="steps">
+                <li>安装本 APK <span>（先卸载官方版）</span></li>
+                <li>开启系统「开发者选项 → 无线调试」</li>
+                <li>在 Shizuku 中配对设备并启动服务 <span>（或 Root 环境直接启动）</span></li>
+                <li>在支持 Shizuku 的 App 中授权即可使用</li>
+            </ol>
+        </section>
+
+        <section class="card">
+            <h2>包信息</h2>
+            <dl class="info">
+                <dt>包名</dt><dd>moe.shizuku.privileged.api</dd>
+                <dt>版本</dt><dd>13.6.1 · 130701</dd>
+                <dt>系统要求</dt><dd>Android 7.0（minSdk 24）</dd>
+                <dt>上游版本</dt><dd>RikkaApps/Shizuku v13.6.0</dd>
+                <dt>签名</dt><dd>Android debug（与官方不同）</dd>
+                <dt>许可</dt><dd>Apache License 2.0</dd>
+            </dl>
+        </section>
+
+        <footer>
+            基于 <a href="https://github.com/RikkaApps/Shizuku" target="_blank" rel="noopener">RikkaApps/Shizuku</a> 修改 · 源码与发布见
+            <a href="https://github.com/lhj3432/Shizuku" target="_blank" rel="noopener">lhj3432/Shizuku</a><br>
+            沿用上游 Apache License 2.0 许可
+        </footer>
+    </div>
+
+    <script>
+        (function () {
+            /* 页面打开时从 GitHub API 取最新 release 的 APK，自动更新下载链接与版本信息。
+               若网络不可用，则保留上方写死的当前最新版本的静态直链。 */
+            var api = 'https://api.github.com/repos/lhj3432/Shizuku/releases/latest';
+            var proxyPrefix = 'https://gh-proxy.at9.net/';
+
+            function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+            if (!window.fetch) return;
+
+            fetch(api, { cache: 'no-store' })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                })
+                .then(function (data) {
+                    var assets = (data.assets || []).filter(function (a) { return /\.apk$/i.test(a.name); });
+                    if (!assets.length) throw new Error('未找到 APK 资源');
+                    /* 优先取以 shizuku 命名的一致构建，避免选到 *-fixed 备用包 */
+                    var apk = null;
+                    for (var i = 0; i < assets.length; i++) {
+                        if (/^shizuku/i.test(assets[i].name)) { apk = assets[i]; break; }
+                    }
+                    if (!apk) apk = assets[0];
+
+                    document.getElementById('downloadBtn').href = apk.browser_download_url;
+                    document.getElementById('proxyLink').href = proxyPrefix + apk.browser_download_url;
+
+                    var tag = String(data.tag_name || '').replace(/^v/, '');
+                    if (tag) document.getElementById('versionText').textContent = tag;
+                    document.getElementById('sizeText').textContent = (apk.size / 1048576).toFixed(1) + ' MB';
+                    if (data.published_at) {
+                        var d = new Date(data.published_at);
+                        document.getElementById('dateText').textContent =
+                            d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+                    }
+                    document.getElementById('syncTag').classList.add('show');
+                })
+                .catch(function () {
+                    /* 静默降级：保留静态链接与版本信息 */
+                });
+        })();
+    </script>
+</body>
+</html>
