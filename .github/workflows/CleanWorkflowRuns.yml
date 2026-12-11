@@ -1,56 +1,62 @@
-name: Cleanup Successful Workflow Runs
+name: Purge All Workflow Runs
 
 on:
-  workflow_run:
-    workflows: ["UpPages","Update-readme","pages build and deployment"]
-    types:
-      - completed
-
-# 防止多个工作流同时完成时并发触发多次清理
-concurrency:
-  group: cleanup-successful-runs
-  cancel-in-progress: false
+  workflow_dispatch:   # 仅手动触发，不会自动运行
 
 permissions:
-  actions: write
-  contents: read
+  actions: write       # 必需：列出和删除工作流运行记录
+  contents: read       # 读取仓库基本信息（最小权限）
 
 jobs:
-  cleanup:
+  purge:
     runs-on: ubuntu-latest
     steps:
-      - name: Wait until all workflow runs stop
+      - name: Delete all workflow runs (except current)
         env:
           GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-        run: |
-          echo "Waiting for all workflow runs to complete..."
-          while true; do
-            in_progress=$(gh api "repos/$REPO/actions/runs?status=in_progress" --jq '.total_count')
-            queued=$(gh api "repos/$REPO/actions/runs?status=queued" --jq '.total_count')
-            if [ "$in_progress" -eq 0 ] && [ "$queued" -eq 0 ]; then
-              echo "All runs have stopped."
-              break
-            fi
-            echo "Still running: in_progress=$in_progress, queued=$queued. Retrying in 10s..."
-            sleep 10
-          done
-
-      - name: Delete all successful historical runs
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
+          GH_REPO: ${{ github.repository }}
           CURRENT_RUN_ID: ${{ github.run_id }}
         run: |
-          echo "Fetching and deleting all successful runs (excluding current run $CURRENT_RUN_ID)..."
-          gh api --paginate "repos/$REPO/actions/runs?per_page=100" \
-            --jq '.workflow_runs[] | select(.conclusion == "success") | .id' \
-          | while read -r run_id; do
-              if [ "$run_id" != "$CURRENT_RUN_ID" ]; then
-                echo "Deleting run ID: $run_id"
-                gh api -X DELETE "repos/$REPO/actions/runs/$run_id" --silent || true
-              else
-                echo "Skipping current run ID: $run_id"
-              fi
-            done
-          echo "Cleanup finished."
+          set -euo pipefail
+
+          echo "Current run ID: $CURRENT_RUN_ID"
+          echo "Target repository: $GH_REPO"
+
+          page=1
+          per_page=100
+          total_deleted=0
+
+          while true; do
+            echo "Fetching page $page..."
+
+            # 获取原始响应，用于判断是否还有数据
+            response=$(gh api "repos/$GH_REPO/actions/runs?per_page=$per_page&page=$page")
+            runs_count=$(echo "$response" | jq '.workflow_runs | length')
+
+            if [ "$runs_count" -eq 0 ]; then
+              echo "No more runs found on page $page. Stopping."
+              break
+            fi
+
+            # 提取当前页的所有运行 ID，排除正在执行的本次运行
+            run_ids=$(echo "$response" | jq -r ".workflow_runs[] | select(.id != $CURRENT_RUN_ID) | .id")
+
+            if [ -z "$run_ids" ]; then
+              echo "Page $page contains only the current run. Skipping deletions on this page."
+            else
+              while IFS= read -r run_id; do
+                [ -z "$run_id" ] && continue
+                echo "Deleting workflow run $run_id..."
+                if gh api -X DELETE "repos/$GH_REPO/actions/runs/$run_id" 2>/dev/null; then
+                  total_deleted=$((total_deleted + 1))
+                else
+                  echo "  Warning: Failed to delete run $run_id (it may already be gone, or is in progress)."
+                fi
+              done <<< "$run_ids"
+            fi
+
+            page=$((page + 1))
+          done
+
+          echo "=========================================="
+          echo "Deletion complete. Total runs deleted: $total_deleted"
