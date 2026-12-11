@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#ee8b2d">
+    <title>Timbre · 提莫听书</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ee8b2d'/%3E%3Cpath d='M32 12a20 20 0 0 0-20 20v12a6 6 0 0 0 6 6h6V32h-8v-2a16 16 0 0 1 32 0v2h-8v18h6a6 6 0 0 0 6-6V32a20 20 0 0 0-20-20z' fill='white'/%3E%3C/svg%3E">
+    <style>
+        * { box-sizing: border-box; }
+        :root {
+            --bg: #fdf8f3;
+            --text: #271e17;
+            --muted: #8b7e73;
+            --card: #ffffff;
+            --border: #f0e5d9;
+            --accent: #e8801f;
+            --accent2: #ef5d3a;
+            --soft: #fff1e2;
+            --warn-bg: #fff7e8;
+            --warn-border: #ffdca8;
+            --warn-text: #9a5b00;
+            --shadow: 0 1px 2px rgba(60,30,10,.03), 0 12px 28px -18px rgba(60,30,10,.25);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #120e0b;
+                --text: #f4ece3;
+                --muted: #9c8a7c;
+                --card: #1d1712;
+                --border: #362a20;
+                --accent: #ffab5c;
+                --accent2: #ff8366;
+                --soft: #352418;
+                --warn-bg: #2a2213;
+                --warn-border: #5c4520;
+                --warn-text: #f2c777;
+                --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 28px -18px rgba(0,0,0,.8);
+            }
+        }
+        html { -webkit-text-size-adjust: 100%; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 34px 16px calc(38px + env(safe-area-inset-bottom));
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                         "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+            -webkit-font-smoothing: antialiased;
+            line-height: 1.6;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            z-index: -1;
+            top: -220px; left: 50%;
+            width: 560px; height: 460px;
+            transform: translateX(-50%);
+            background: radial-gradient(circle, rgba(232,128,31,.18), transparent 68%);
+            pointer-events: none;
+        }
+        .wrap { max-width: 540px; margin: 0 auto; }
+
+        /* 头部 */
+        .hero { text-align: center; margin-bottom: 26px; }
+        .app-icon {
+            width: 68px; height: 68px;
+            margin: 0 auto 16px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 20px;
+            background: linear-gradient(140deg, #f2a13c, #ee8b2d 55%, #ef5d3a);
+            color: #fff;
+            box-shadow: 0 12px 26px -10px rgba(232,128,31,.75), inset 0 1px 0 rgba(255,255,255,.35);
+        }
+        h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; letter-spacing: .01em; }
+        .subtitle { margin: 0; color: var(--muted); font-size: 13.5px; }
+        .tag {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--soft);
+            color: var(--accent);
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+
+        /* 下载卡片 */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 14px;
+        }
+        .download { text-align: center; padding: 22px 18px; }
+        .version-line {
+            display: flex; flex-wrap: wrap;
+            justify-content: center; align-items: center; gap: 8px;
+            font-size: 12.5px; color: var(--muted);
+            margin-bottom: 16px;
+        }
+        .version-line b { color: var(--text); font-size: 14px; font-weight: 700; }
+        .version-line .sep { opacity: .5; }
+        #syncTag {
+            display: none;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: #e8f8ee;
+            color: #1a8a4a;
+            font-size: 10.5px;
+            font-weight: 600;
+        }
+        @media (prefers-color-scheme: dark) {
+            #syncTag { background: #17382a; color: #6ee7a8; }
+        }
+        #syncTag.show { display: inline-block; }
+        .btn {
+            display: flex; align-items: center; justify-content: center;
+            width: 100%;
+            min-height: 50px;
+            padding: 12px 18px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 10px 24px -10px rgba(232,128,31,.85);
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -10px rgba(232,128,31,.95); }
+        .btn:active { transform: translateY(0); }
+        .btn-note { margin: 10px 0 0; font-size: 11.5px; color: var(--muted); }
+        .notice {
+            display: flex; align-items: flex-start; gap: 7px;
+            margin: 14px 0 0;
+            padding: 10px 12px;
+            border: 1px solid var(--warn-border);
+            border-radius: 11px;
+            background: var(--warn-bg);
+            color: var(--warn-text);
+            font-size: 12px;
+            text-align: left;
+            line-height: 1.55;
+        }
+        .notice b { font-weight: 700; }
+        .notice span { min-width: 0; }
+        .notice-icon {
+            flex: 0 0 16px;
+            width: 16px; height: 16px;
+            margin-top: 2px;
+            border-radius: 50%;
+            background: var(--warn-text);
+            color: var(--warn-bg);
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 16px;
+            text-align: center;
+        }
+        .alt-links {
+            display: flex; flex-wrap: wrap;
+            justify-content: center; gap: 8px 16px;
+            margin-top: 14px;
+        }
+        .alt-links a {
+            color: var(--accent);
+            font-size: 12.5px;
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+        }
+        .alt-links a:hover { border-bottom-color: var(--accent); }
+
+        /* 分区标题 */
+        h2 {
+            margin: 0 0 12px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: .02em;
+        }
+        .features { list-style: none; margin: 0; padding: 0; }
+        .features li {
+            position: relative;
+            padding: 7px 0 7px 18px;
+            font-size: 13.2px;
+            color: var(--text);
+        }
+        .features li::before {
+            content: "";
+            position: absolute; left: 2px; top: 15px;
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+        }
+        .features li span { color: var(--muted); }
+
+        .info { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 12.8px; }
+        .info dt { color: var(--muted); }
+        .info dd { margin: 0; text-align: right; word-break: break-all; font-variant-numeric: tabular-nums; }
+
+        footer {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 11.5px;
+            color: var(--muted);
+            line-height: 1.9;
+        }
+        footer a { color: var(--accent); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        @media (max-width: 360px) {
+            body { padding-left: 12px; padding-right: 12px; }
+            .card { padding: 16px; }
+            h1 { font-size: 21px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header class="hero">
+            <div class="app-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h2v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h2a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg>
+            </div>
+            <h1>Timbre · 提莫听书</h1>
+            <p class="subtitle">免费开源听书 App · 本地书 / WebDAV / 在线书源</p>
+            <span class="tag">3.7.9 备份版 · Android 9+ · GPL-3.0</span>
+        </header>
+
+        <section class="card download">
+            <div class="version-line">
+                最新版本 <b id="versionText">3.7.9</b>
+                <span class="sep">·</span>
+                <span id="sizeText">8.3 MB</span>
+                <span class="sep">·</span>
+                <span id="dateText">2026-12-11</span>
+                <span id="syncTag">已同步 GitHub</span>
+            </div>
+            <a class="btn" id="downloadBtn"
+               href="https://github.com/lhj3432/Timbre/releases/download/v3.7.9/timbre-v3.7.9.apk">
+                下载安装包 · APK
+            </a>
+            <p class="btn-note">Android 9+ 直接安装 · 同签名覆盖保留书库、进度与设置</p>
+            <div class="alt-links">
+                <a id="jdrLink"
+                   href="https://github.com/lhj3432/Timbre/releases/download/v3.7.9/Timbre.jdr">接口源 .jdr</a>
+                <a id="ipaLink"
+                   href="https://github.com/lhj3432/Timbre/releases/download/v3.7.9/timbre-v3.7.5-unsigned.ipa">未签名 IPA</a>
+                <a href="https://github.com/lhj3432/Timbre/releases">全部版本</a>
+                <a href="https://github.com/lhj3432/Timbre">源仓库</a>
+            </div>
+            <p class="notice"><span class="notice-icon" aria-hidden="true">!</span><span><b>关于此版本：</b>因官方后续转向云盘方向，此仓库备份并冻结在 3.7.9，后续更新不再同步官方版。</span></p>
+        </section>
+
+        <section class="card">
+            <h2>主要特点</h2>
+            <ul class="features">
+                <li>息屏不断播 <span>· 前台服务 + 唤醒锁，锁屏、后台、蓝牙耳机继续播放</span></li>
+                <li>长书不卡 <span>· 上千集自然排序，播放列表只组装一次，进度按秒落盘</span></li>
+                <li>三种书源 <span>· 本地音频、WebDAV / NAS、.jdr 在线接口源共用一个书架</span></li>
+                <li>听书细节 <span>· 断点续播、倍速 0.5–3.5x、跳过片头片尾、睡眠定时器</span></li>
+                <li>无障碍支持 <span>· TalkBack 语音播报状态，进度条支持快进 / 快退 30 秒</span></li>
+                <li>隐私优先 <span>· 无账号、无广告、无统计追踪，书库与进度只留本机</span></li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>版本信息</h2>
+            <dl class="info">
+                <dt>当前版本</dt><dd>3.7.9（备份冻结版）</dd>
+                <dt>平台</dt><dd>Android 9+ / iOS</dd>
+                <dt>上游项目</dt><dd>kxdebug/Timbre（原版）</dd>
+                <dt>项目基础</dt><dd>Voice（GPLv3）二次开发</dd>
+                <dt>许可</dt><dd>GPL-3.0</dd>
+            </dl>
+        </section>
+
+        <footer>
+            本仓库为 <a href="https://github.com/kxdebug/Timbre" target="_blank" rel="noopener">kxdebug/Timbre</a> 的备份 ·
+            源码与发布见 <a href="https://github.com/lhj3432/Timbre" target="_blank" rel="noopener">lhj3432/Timbre</a><br>
+            免费无内购 · 仅供个人学习与研究使用
+        </footer>
+    </div>
+
+    <script>
+        (function () {
+            /* 页面打开时从 GitHub API 取最新 release 的资源，自动更新 APK / IPA / .jdr 下载链接
+               与版本信息。若网络不可用，则保留上方写死的当前最新版本的静态直链。 */
+            var api = 'https://api.github.com/repos/lhj3432/Timbre/releases/latest';
+
+            function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+            if (!window.fetch) return;
+
+            fetch(api, { cache: 'no-store' })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                })
+                .then(function (data) {
+                    var assets = data.assets || [];
+                    function pick(re) {
+                        for (var i = 0; i < assets.length; i++) {
+                            if (re.test(assets[i].name)) return assets[i];
+                        }
+                        return null;
+                    }
+                    var apk = pick(/\.apk$/i);
+                    if (!apk) throw new Error('未找到 APK 资源');
+
+                    document.getElementById('downloadBtn').href = apk.browser_download_url;
+                    var ipa = pick(/\.ipa$/i);
+                    var jdr = pick(/\.jdr$/i);
+                    if (ipa) document.getElementById('ipaLink').href = ipa.browser_download_url;
+                    if (jdr) document.getElementById('jdrLink').href = jdr.browser_download_url;
+
+                    var tag = String(data.tag_name || '').replace(/^v/, '');
+                    if (tag) document.getElementById('versionText').textContent = tag;
+                    document.getElementById('sizeText').textContent = (apk.size / 1048576).toFixed(1) + ' MB';
+                    if (data.published_at) {
+                        var d = new Date(data.published_at);
+                        document.getElementById('dateText').textContent =
+                            d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+                    }
+                    document.getElementById('syncTag').classList.add('show');
+                })
+                .catch(function () {
+                    /* 静默降级：保留静态链接与版本信息 */
+                });
+        })();
+    </script>
+</body>
+</html>
