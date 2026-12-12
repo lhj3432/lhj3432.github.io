@@ -14,7 +14,6 @@
 1. [将本地html文件发布到独立GithubPages](./Tool/将本地html文件发布到独立GithubPages.html)
 1. [提莫听书APP-精简版](./Tool/提莫听书APP-精简版.html)
 1. [文本编辑器](./Tool/文本编辑器.html)
-1. [本地文件管理APP(可编辑文本及图片)](./Tool/本地文件管理APP(可编辑文本及图片).html)
 1. [本地文件管理APP-可编辑文本图片](./Tool/本地文件管理APP-可编辑文本图片.html)
 1. [李跳跳自定义规则工具](./Tool/李跳跳自定义规则工具.html)
 1. [追剧进度管理器](./Tool/追剧进度管理器.html)
