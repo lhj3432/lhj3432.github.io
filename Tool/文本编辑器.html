@@ -18,14 +18,23 @@
   body{
     background:var(--bg);color:var(--text);overflow:hidden;
     display:flex;flex-direction:column;
+    height:100vh;height:100dvh;
     font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  /* 顶部所有栏的容器：始终置顶、不参与编辑区滚动 */
+  .top{
+    flex:0 0 auto;
+    position:relative;
+    z-index:10;
+    background:var(--panel);
+    box-shadow:0 1px 0 var(--border);
   }
   .bar{
     display:flex;flex-wrap:wrap;gap:6px;align-items:center;
-    padding:6px 8px;background:var(--panel);border-bottom:1px solid var(--border);
+    padding:6px 8px;background:var(--panel);
   }
   .bar + .bar{border-top:none}
-  /* 第三排：禁止换行，正则固定在同一行 */
+  .bar-file{padding-top:5px;padding-bottom:5px}
   .bar-nowrap{flex-wrap:nowrap}
   button,.btn{
     font:inherit;font-size:13px;line-height:1;padding:6px 10px;border-radius:6px;
@@ -41,21 +50,18 @@
     border:1px solid var(--border);background:var(--bg);color:var(--text);outline:none;
   }
   input[type=text]:focus{border-color:var(--accent)}
-  /* 输入框可收缩，保证正则始终留在第三排 */
   #searchInput{flex:1 1 0;min-width:0}
   #replaceInput{flex:1 1 0;min-width:0}
   .chk{
     display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted);
     cursor:pointer;white-space:nowrap;user-select:none;padding:0 2px;
-    flex:0 0 auto;   /* 正则不被压缩、不换行 */
+    flex:0 0 auto;
   }
   .chk input{accent-color:var(--accent);cursor:pointer;margin:0}
   .info{
     font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;
     min-width:56px;text-align:center;white-space:nowrap;
   }
-  /* 文件指示：单独一排，占满整行，靠左显示 */
-  .bar-file{padding-top:5px;padding-bottom:5px}
   .fname{
     flex:1 1 auto;
     min-width:0;
@@ -63,8 +69,46 @@
     text-align:left;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   }
+
+  /* 编辑区容器：行号栏 + 文本域 */
+  .editor-wrap{
+    flex:1 1 0;
+    min-height:0;
+    display:flex;
+    overflow:hidden;
+    background:var(--bg);
+  }
+  /* 行号栏 */
+  .gutter{
+    flex:0 0 auto;
+    overflow:hidden;
+    background:var(--panel);
+    border-right:1px solid var(--border);
+    color:var(--muted);
+    font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+    padding:0 6px;
+    box-sizing:content-box;
+    user-select:none;
+    position:relative;
+  }
+  .gutter-inner{
+    will-change:transform;
+  }
+  .ln{
+    text-align:right;
+    white-space:nowrap;
+    overflow:hidden;
+    padding-right:2px;
+    line-height:1.55;
+  }
+  /* 文本域：内部独立滚动 */
   #editor{
-    flex:1;min-height:0;width:100%;border:0;outline:0;resize:none;
+    flex:1 1 0;
+    min-width:0;
+    min-height:0;
+    width:100%;border:0;outline:0;resize:none;
+    overflow:auto;
+    overscroll-behavior:contain;
     padding:10px 12px;background:var(--bg);color:var(--text);
     font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
     tab-size:4;white-space:pre-wrap;overflow-wrap:break-word;
@@ -74,38 +118,46 @@
 </head>
 <body>
 
-<!-- 第一排：文件指示 -->
-<div class="bar bar-file">
-  <span class="fname" id="fileName" title="未打开文件">未打开文件</span>
+<!-- 顶部栏容器：始终固定，不随编辑区滚动 -->
+<div class="top">
+  <!-- 第一排：文件指示 -->
+  <div class="bar bar-file">
+    <span class="fname" id="fileName" title="未打开文件">未打开文件</span>
+  </div>
+
+  <!-- 第二排：操作按钮 -->
+  <div class="bar">
+    <label class="btn" for="fileInput">打开文件</label>
+    <input type="file" id="fileInput" hidden>
+    <button id="downloadBtn">下载</button>
+    <button id="undoBtn" disabled>撤销 0/5</button>
+    <button id="clearBtn">清空</button>
+    <button id="themeBtn" title="切换日夜模式">🌙</button>
+  </div>
+
+  <!-- 第三排：搜索、替换、正则（禁止换行，正则固定在此排） -->
+  <div class="bar bar-nowrap">
+    <input type="text" id="searchInput" placeholder="搜索内容…（回车定位下一个）">
+    <input type="text" id="replaceInput" placeholder="替换为…">
+    <label class="chk"><input type="checkbox" id="regexChk">正则</label>
+  </div>
+
+  <!-- 第四排：匹配信息与操作按钮 -->
+  <div class="bar">
+    <span class="info" id="matchInfo">0 / 0</span>
+    <button id="prevBtn" title="上一个匹配">↑</button>
+    <button id="nextBtn" title="下一个匹配">↓</button>
+    <button id="replaceBtn">替换</button>
+    <button id="replaceAllBtn">全部替换</button>
+  </div>
 </div>
 
-<!-- 第二排：操作按钮 -->
-<div class="bar">
-  <label class="btn" for="fileInput">打开文件</label>
-  <input type="file" id="fileInput" hidden>
-  <button id="downloadBtn">下载</button>
-  <button id="undoBtn" disabled>撤销 0/5</button>
-  <button id="clearBtn">清空</button>
-  <button id="themeBtn" title="切换日夜模式">🌙</button>
+<div class="editor-wrap">
+  <div class="gutter" id="gutter" aria-hidden="true">
+    <div class="gutter-inner" id="gutterInner"></div>
+  </div>
+  <textarea id="editor" spellcheck="false" placeholder="在此输入内容，或点击「打开文件」…"></textarea>
 </div>
-
-<!-- 第三排：搜索、替换、正则（禁止换行，正则固定在此排） -->
-<div class="bar bar-nowrap">
-  <input type="text" id="searchInput" placeholder="搜索内容…（回车定位下一个）">
-  <input type="text" id="replaceInput" placeholder="替换为…">
-  <label class="chk"><input type="checkbox" id="regexChk">正则</label>
-</div>
-
-<!-- 第四排：匹配信息与操作按钮 -->
-<div class="bar">
-  <span class="info" id="matchInfo">0 / 0</span>
-  <button id="prevBtn" title="上一个匹配">↑</button>
-  <button id="nextBtn" title="下一个匹配">↓</button>
-  <button id="replaceBtn">替换</button>
-  <button id="replaceAllBtn">全部替换</button>
-</div>
-
-<textarea id="editor" spellcheck="false" placeholder="在此输入内容，或点击「打开文件」…"></textarea>
 
 <script>
 (function () {
@@ -113,6 +165,8 @@
 
   const $ = id => document.getElementById(id);
   const editor      = $('editor');
+  const gutter      = $('gutter');
+  const gutterInner = $('gutterInner');
   const searchInput = $('searchInput');
   const replaceInput= $('replaceInput');
   const regexChk    = $('regexChk');
@@ -126,6 +180,141 @@
   let matches = [];
   let matchIndex = -1;
   let regexInvalid = false;
+
+  /* ================= 行号 ================= */
+  let mirrorEl = null;
+
+  function ensureMirror() {
+    if (!mirrorEl) {
+      mirrorEl = document.createElement('div');
+      mirrorEl.setAttribute('aria-hidden', 'true');
+      mirrorEl.style.cssText =
+        'position:absolute;top:0;left:-99999px;visibility:hidden;pointer-events:none;' +
+        'box-sizing:border-box;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;';
+      document.body.appendChild(mirrorEl);
+    }
+    return mirrorEl;
+  }
+
+  function applyFontToMirror(m, cs) {
+    m.fontFamily = cs.fontFamily;
+    m.fontSize = cs.fontSize;
+    m.fontWeight = cs.fontWeight;
+    m.lineHeight = cs.lineHeight;
+    m.letterSpacing = cs.letterSpacing;
+    m.tabSize = cs.tabSize;
+  }
+
+  function syncGutterScroll() {
+    gutterInner.style.transform = 'translateY(' + (-editor.scrollTop) + 'px)';
+  }
+
+  function buildGutterSimple(lineCount, lineH) {
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < lineCount; i++) {
+      const d = document.createElement('div');
+      d.className = 'ln';
+      d.style.height = lineH + 'px';
+      d.style.lineHeight = lineH + 'px';
+      d.textContent = String(i + 1);
+      frag.appendChild(d);
+    }
+    gutterInner.textContent = '';
+    gutterInner.appendChild(frag);
+    gutterInner.style.height = (lineCount * lineH) + 'px';
+    syncGutterScroll();
+  }
+
+  function rebuildGutter() {
+    const text = editor.value;
+    const cs = getComputedStyle(editor);
+    const padL = parseFloat(cs.paddingLeft) || 0;
+    const padR = parseFloat(cs.paddingRight) || 0;
+    const contentW = editor.clientWidth - padL - padR;
+    const lines = text.split('\n');
+    const lineCount = lines.length;
+
+    // 上下内边距与编辑区保持一致
+    gutterInner.style.paddingTop = cs.paddingTop;
+    gutterInner.style.paddingBottom = cs.paddingBottom;
+
+    // 行号栏宽度（按最大行号位数，单位 ch 与等宽字体对齐）
+    const digits = String(lineCount).length;
+    gutter.style.width = digits + 'ch';
+
+    const lineH = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) * 1.55) || 20;
+
+    // 大文件降级：忽略软换行测量，按固定行高
+    if (lineCount > 6000) {
+      buildGutterSimple(lineCount, lineH);
+      return;
+    }
+    if (contentW <= 0) {
+      buildGutterSimple(lineCount, lineH);
+      return;
+    }
+
+    const m = ensureMirror();
+    m.style.width = contentW + 'px';
+    applyFontToMirror(m.style, cs);
+
+    // 构建镜像行（空行用不换行空格占位，保证高度正确）
+    m.textContent = '';
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < lineCount; i++) {
+      const d = document.createElement('div');
+      d.textContent = lines[i] === '' ? '\u00a0' : lines[i];
+      frag.appendChild(d);
+    }
+    m.appendChild(frag);
+
+    // 用小数精确测量每行高度（与 textarea 的软换行对齐）
+    const mRect = m.getBoundingClientRect();
+    const totalH = mRect.height;
+    const children = m.children;
+    const tops = new Float64Array(lineCount);
+    for (let i = 0; i < lineCount; i++) {
+      tops[i] = children[i].getBoundingClientRect().top - mRect.top;
+    }
+
+    const gFrag = document.createDocumentFragment();
+    for (let i = 0; i < lineCount; i++) {
+      const top = tops[i];
+      const bottom = (i + 1 < lineCount) ? tops[i + 1] : totalH;
+      const h = Math.max(0, bottom - top);
+      const d = document.createElement('div');
+      d.className = 'ln';
+      d.style.height = h + 'px';
+      d.textContent = String(i + 1);
+      gFrag.appendChild(d);
+    }
+    gutterInner.textContent = '';
+    gutterInner.appendChild(gFrag);
+    gutterInner.style.height = totalH + 'px';
+
+    syncGutterScroll();
+  }
+
+  let gutterTimer = null;
+  function scheduleGutterRebuild(delay) {
+    clearTimeout(gutterTimer);
+    gutterTimer = setTimeout(rebuildGutter, delay == null ? 160 : delay);
+  }
+
+  editor.addEventListener('scroll', syncGutterScroll, { passive: true });
+
+  // 编辑区尺寸变化（如出现滚动条、窗口缩放）时重建行号
+  if (window.ResizeObserver) {
+    let lastW = -1, lastH = -1;
+    const ro = new ResizeObserver(function () {
+      const w = editor.clientWidth, h = editor.clientHeight;
+      if (w !== lastW || h !== lastH) {
+        lastW = w; lastH = h;
+        scheduleGutterRebuild(80);
+      }
+    });
+    ro.observe(editor);
+  }
 
   /* ================= 撤销（最多 5 次完整操作，间隔 3s） ================= */
   const MAX_UNDO = 5;
@@ -174,6 +363,7 @@
     prevValue = editor.value;
     scheduleCommit();
     updateUndoBtn();
+    scheduleGutterRebuild();
     clearTimeout(matchTimer);
     matchTimer = setTimeout(function () { computeMatches(); renderInfo(); }, 220);
   });
@@ -194,6 +384,7 @@
     updateUndoBtn();
     computeMatches();
     renderInfo();
+    rebuildGutter();
   }
 
   undoBtn.addEventListener('click', doUndo);
@@ -217,6 +408,7 @@
     updateUndoBtn();
     computeMatches();
     renderInfo();
+    rebuildGutter();
   }
 
   /* ================= 搜索 ================= */
@@ -266,38 +458,25 @@
     matchInfo.textContent = matches.length ? (matchIndex + 1) + ' / ' + matches.length : '0 / 0';
   }
 
-  let mirrorEl = null;
   function scrollToIndex(index) {
     const cs = getComputedStyle(editor);
-    if (!mirrorEl) {
-      mirrorEl = document.createElement('div');
-      mirrorEl.style.cssText =
-        'position:absolute;top:0;left:-99999px;visibility:hidden;pointer-events:none;overflow:hidden;';
-      document.body.appendChild(mirrorEl);
-    }
-    const m = mirrorEl.style;
-    m.boxSizing = 'border-box';
-    m.width = editor.clientWidth + 'px';
-    m.padding = cs.paddingTop + ' ' + cs.paddingRight + ' ' + cs.paddingBottom + ' ' + cs.paddingLeft;
-    m.fontFamily = cs.fontFamily;
-    m.fontSize = cs.fontSize;
-    m.fontWeight = cs.fontWeight;
-    m.lineHeight = cs.lineHeight;
-    m.letterSpacing = cs.letterSpacing;
-    m.tabSize = cs.tabSize;
-    m.whiteSpace = 'pre-wrap';
-    m.overflowWrap = 'break-word';
+    const m = ensureMirror();
+    m.style.boxSizing = 'border-box';
+    m.style.width = editor.clientWidth + 'px';
+    m.style.padding = cs.paddingTop + ' ' + cs.paddingRight + ' ' + cs.paddingBottom + ' ' + cs.paddingLeft;
+    applyFontToMirror(m.style, cs);
 
-    mirrorEl.textContent = editor.value.slice(0, index);
+    m.textContent = editor.value.slice(0, index);
     const span = document.createElement('span');
     span.textContent = editor.value.slice(index, index + 1) || ' ';
-    mirrorEl.appendChild(span);
+    m.appendChild(span);
 
     const y = span.offsetTop - parseFloat(cs.paddingTop || 0);
     const h = editor.clientHeight;
     if (y < editor.scrollTop || y > editor.scrollTop + h - 40) {
       editor.scrollTop = Math.max(0, y - h * 0.4);
     }
+    syncGutterScroll();
   }
 
   function jumpTo(i, focusEditor) {
@@ -411,6 +590,7 @@
       updateUndoBtn();
       computeMatches();
       renderInfo();
+      rebuildGutter();
     } catch (err) {
       alert('读取文件失败：' + (err && err.message ? err.message : err));
     }
@@ -439,6 +619,7 @@
     themeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
     themeBtn.title = t === 'dark' ? '切换到日间模式' : '切换到夜间模式';
     try { localStorage.setItem('te-theme', t); } catch (_) {}
+    scheduleGutterRebuild(60);
   }
   themeBtn.addEventListener('click', function () {
     setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
@@ -472,6 +653,7 @@
   /* 初始化 */
   updateUndoBtn();
   renderInfo();
+  rebuildGutter();
 
   window.addEventListener('beforeunload', function (e) {
     if (pendingBase !== null && pendingBase !== editor.value) {
