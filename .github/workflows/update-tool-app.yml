@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 jobs:
-  update-readme:
+  update-tool-app:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
