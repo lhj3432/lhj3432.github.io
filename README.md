@@ -1,5 +1,8 @@
 ## [返回主仓](https://github.com/lhj3432/lhj3432.github.io)
 # Tool目录列表 - [GithubPages](https://lhj3432.github.io/)
+
+---
+
 1. [Car-车辆加油和消费记录](./Tool/Car-车辆加油和消费记录.html)
 1. [GKD订阅文件可视化工具](./Tool/GKD订阅文件可视化工具.html)
 1. [GitHub项目版本检测与下载](./Tool/GitHub项目版本检测与下载.html)
@@ -14,6 +17,11 @@
 1. [文本编辑器](./Tool/文本编辑器.html)
 1. [李跳跳自定义规则工具](./Tool/李跳跳自定义规则工具.html)
 1. [追剧进度管理器](./Tool/追剧进度管理器.html)
+
 ---
+
 1. [Shizuku-精简版APP-仅无线调试启动](./App/Shizuku-精简版APP-仅无线调试启动.html)
+1. [Xime(曦码)输入法APP-离线精简版](./App/Xime(曦码)输入法APP-离线精简版.html)
 1. [本地文件管理APP-可编辑文本图片](./App/本地文件管理APP-可编辑文本图片.html)
+
+---
