@@ -373,9 +373,9 @@
     ro.observe(editor);
   }
 
-  /* ================= 撤销（最多 10 次完整操作，间隔 30s） ================= */
-  const MAX_UNDO = 10;
-  const COMMIT_DELAY = 60000;
+  /* ================= 连续撤销（最多 60 次完整操作，间隔 15s） ================= */
+  const MAX_UNDO = 60;
+  const COMMIT_DELAY = 15000;
   const undoStack = [];
   let prevValue = editor.value;
   let pendingBase = null;
