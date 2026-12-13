@@ -39,8 +39,8 @@
     border:1px solid var(--border);background:var(--bg);color:var(--text);outline:none;
   }
   input[type=text]:focus{border-color:var(--accent)}
-  #searchInput{flex:1 1 150px}
-  #replaceInput{flex:1 1 150px}
+  #searchInput{flex:1 1 180px}
+  #replaceInput{flex:1 1 180px}
   .chk{
     display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted);
     cursor:pointer;white-space:nowrap;user-select:none;padding:0 2px;
@@ -85,11 +85,15 @@
   <button id="themeBtn" title="切换日夜模式">🌙</button>
 </div>
 
-<!-- 第三排：搜索替换 -->
+<!-- 第三排：搜索、替换、正则 -->
 <div class="bar">
   <input type="text" id="searchInput" placeholder="搜索内容…（回车定位下一个）">
   <input type="text" id="replaceInput" placeholder="替换为…">
   <label class="chk"><input type="checkbox" id="regexChk">正则</label>
+</div>
+
+<!-- 第四排：匹配信息与操作按钮 -->
+<div class="bar">
   <span class="info" id="matchInfo">0 / 0</span>
   <button id="prevBtn" title="上一个匹配">↑</button>
   <button id="nextBtn" title="下一个匹配">↓</button>
