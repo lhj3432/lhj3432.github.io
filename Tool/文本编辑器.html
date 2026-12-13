@@ -50,9 +50,14 @@
     font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;
     min-width:56px;text-align:center;white-space:nowrap;
   }
+  /* 文件指示：单独一排，占满整行，靠左显示 */
+  .bar-file{padding-top:5px;padding-bottom:5px}
   .fname{
-    flex:1 1 80px;font-size:12px;color:var(--muted);text-align:right;
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;
+    flex:1 1 auto;
+    min-width:0;
+    font-size:12.5px;color:var(--muted);
+    text-align:left;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   }
   #editor{
     flex:1;min-height:0;width:100%;border:0;outline:0;resize:none;
@@ -65,16 +70,22 @@
 </head>
 <body>
 
+<!-- 第一排：文件指示 -->
+<div class="bar bar-file">
+  <span class="fname" id="fileName" title="未打开文件">未打开文件</span>
+</div>
+
+<!-- 第二排：操作按钮 -->
 <div class="bar">
   <label class="btn" for="fileInput">打开文件</label>
   <input type="file" id="fileInput" hidden>
   <button id="downloadBtn">下载</button>
-  <button id="undoBtn" disabled>撤销 0/3</button>
+  <button id="undoBtn" disabled>撤销 0/5</button>
   <button id="clearBtn">清空</button>
-  <span class="fname" id="fileName">未打开文件</span>
   <button id="themeBtn" title="切换日夜模式">🌙</button>
 </div>
 
+<!-- 第三排：搜索替换 -->
 <div class="bar">
   <input type="text" id="searchInput" placeholder="搜索内容…（回车定位下一个）">
   <input type="text" id="replaceInput" placeholder="替换为…">
@@ -108,12 +119,13 @@
   let matchIndex = -1;
   let regexInvalid = false;
 
-  /* ================= 撤销（最多 3 次完整操作） ================= */
+  /* ================= 撤销（最多 5 次完整操作，间隔 3s） ================= */
   const MAX_UNDO = 5;
+  const COMMIT_DELAY = 3000;
   const undoStack = [];
-  let prevValue = editor.value;   // 上一次已知的文本
-  let pendingBase = null;         // 本次操作开始前的文本
-  let pendingSel = null;          // 本次操作开始前的选区
+  let prevValue = editor.value;
+  let pendingBase = null;
+  let pendingSel = null;
   let commitTimer = null;
 
   function updateUndoBtn() {
@@ -136,7 +148,7 @@
 
   function scheduleCommit() {
     clearTimeout(commitTimer);
-    commitTimer = setTimeout(commitPending, 3000); // 停顿 3s 视为一次操作结束
+    commitTimer = setTimeout(commitPending, COMMIT_DELAY);
   }
 
   function noteEditStart() {
@@ -178,7 +190,6 @@
 
   undoBtn.addEventListener('click', doUndo);
 
-  /** 程序化修改文本（会记录撤销） */
   function applyEdit(newText, selStart, selEnd) {
     commitPending();
     if (newText !== editor.value) {
@@ -247,7 +258,6 @@
     matchInfo.textContent = matches.length ? (matchIndex + 1) + ' / ' + matches.length : '0 / 0';
   }
 
-  /* 精确滚动到指定字符位置（用隐藏镜像测量） */
   let mirrorEl = null;
   function scrollToIndex(index) {
     const cs = getComputedStyle(editor);
@@ -325,7 +335,6 @@
     const caret = mm.index + rep.length;
     applyEdit(newText, caret, caret);
 
-    // 定位到替换位置之后的下一个匹配
     const target = caret;
     let idx = -1;
     for (let i = 0; i < matches.length; i++) {
@@ -409,7 +418,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = name;              // 保持原文件名与扩展名
+    a.download = name;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -456,10 +465,8 @@
   updateUndoBtn();
   renderInfo();
 
-  // 离开页面前提交未落盘的操作记录
   window.addEventListener('beforeunload', function (e) {
     if (pendingBase !== null && pendingBase !== editor.value) {
-      // 仅提示有未保存改动
       if (editor.value !== '') {
         e.preventDefault();
         e.returnValue = '';
