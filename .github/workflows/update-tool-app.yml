@@ -136,8 +136,8 @@ jobs:
 
           # Tool 前、Tool/App 之间、App 后分别用红色 <hr> 三行块分隔
           separator_lines = [
-              '<!-- ↓红色-粗0.3-宽为margin的80%↓ -->',
-              '<hr style="border: none; height: 0.3px; background-color: red; width: 80%; margin: 2px auto;">',
+              '<!-- ↓橙色-粗0.3-宽为margin的80%↓ -->',
+              '<hr style="border: none; height: 0.3px; background-color: orange; width: 80%; margin: 2px auto;">',
               '            <!-- ↑横线↑margin:上下行间距↑ -->',
           ]
 
