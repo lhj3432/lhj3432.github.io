@@ -78,18 +78,25 @@
     overflow:hidden;
     background:var(--bg);
   }
-  /* 行号栏 */
+  /* 行号栏：宽度自动计算，上限 56px，超出行数自动紧凑 */
   .gutter{
     flex:0 0 auto;
+    box-sizing:border-box;
+    max-width:56px;
+    min-width:24px;
     overflow:hidden;
     background:var(--panel);
     border-right:1px solid var(--border);
     color:var(--muted);
     font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
     padding:0 6px;
-    box-sizing:content-box;
     user-select:none;
     position:relative;
+  }
+  /* 紧凑模式：行号位数 >= 5 时缩小字号与内边距 */
+  .gutter.compact{
+    font-size:11px;
+    padding:0 3px;
   }
   .gutter-inner{
     will-change:transform;
@@ -99,7 +106,7 @@
     white-space:nowrap;
     overflow:hidden;
     padding-right:2px;
-    line-height:1.55;
+    line-height:inherit;
   }
   /* 文本域：内部独立滚动 */
   #editor{
@@ -209,6 +216,24 @@
     gutterInner.style.transform = 'translateY(' + (-editor.scrollTop) + 'px)';
   }
 
+  /* 根据行数设置行号栏宽度；位数多时进入紧凑模式 */
+  function setGutterWidth(lineCount) {
+    const digits = String(lineCount).length;
+    const compact = digits >= 5;
+    gutter.classList.toggle('compact', compact);
+
+    // 紧凑模式字号 11px，普通模式 13px
+    // 等宽字体单字符宽度约：13px 时 7.8px，11px 时 6.6px
+    const chW = compact ? 6.6 : 7.8;
+    const padW = compact ? 6 : 12;   // 左右 padding 合计
+    const borderW = 1;                // border-right
+    const textW = digits * chW;
+    let w = Math.ceil(textW + padW + borderW);
+    if (w > 56) w = 56;
+    if (w < 24) w = 24;
+    gutter.style.width = w + 'px';
+  }
+
   function buildGutterSimple(lineCount, lineH) {
     const frag = document.createDocumentFragment();
     for (let i = 0; i < lineCount; i++) {
@@ -238,18 +263,13 @@
     gutterInner.style.paddingTop = cs.paddingTop;
     gutterInner.style.paddingBottom = cs.paddingBottom;
 
-    // 行号栏宽度（按最大行号位数，单位 ch 与等宽字体对齐）
-    const digits = String(lineCount).length;
-    gutter.style.width = digits + 'ch';
+    // 宽度按行号位数自适应，上限 56px
+    setGutterWidth(lineCount);
 
     const lineH = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) * 1.55) || 20;
 
     // 大文件降级：忽略软换行测量，按固定行高
-    if (lineCount > 6000) {
-      buildGutterSimple(lineCount, lineH);
-      return;
-    }
-    if (contentW <= 0) {
+    if (lineCount > 6000 || contentW <= 0) {
       buildGutterSimple(lineCount, lineH);
       return;
     }
