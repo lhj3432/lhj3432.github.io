@@ -264,7 +264,7 @@
 
   function setGutterWidth(lineCount) {
     const digits = String(lineCount).length;
-    const compact = digits >= 5;
+    const compact = digits >= 2;
     gutter.classList.toggle('compact', compact);
 
     const chW = compact ? 6.6 : 7.8;
