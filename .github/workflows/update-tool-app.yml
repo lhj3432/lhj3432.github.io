@@ -1,4 +1,4 @@
-name: Add(tool-app)
+name: Update-readme
 
 on:
   push:
@@ -61,10 +61,8 @@ jobs:
           has_tool = bool(tool_lines)
           has_app = bool(app_lines)
 
+          # 中、尾两处用 --- 分隔：Tool 前不再加分隔
           body = []
-          if has_tool or has_app:
-              body.append("---")
-              body.append("")
           if has_tool:
               body.extend(tool_lines)
           if has_tool and has_app:
@@ -127,15 +125,14 @@ jobs:
           separator_lines = [
               '<!-- ↓橙色-粗0.3-宽为margin的80%↓ -->',
               '<hr style="border: none; height: 0.3px; background-color: orange; width: 80%; margin: 2px auto;">',
-              '            <!-- ↑横线↑margin:上下行间距↑ -->',
+              '<!-- ↑横线↑margin:上下行间距↑ -->',
           ]
 
           has_tool = bool(tool_generated)
           has_app = bool(app_generated)
 
+          # 中、尾两处用橙色分隔块：Tool 前不再加分隔
           generated_block = []
-          if has_tool or has_app:
-              generated_block.extend(separator_lines)
           if has_tool:
               generated_block.extend(tool_generated)
           if has_tool and has_app:
@@ -169,11 +166,11 @@ jobs:
 
               kinds = [classify(line) for line in lines]
 
-              # 1) 列表行本身必须清理
+              # 列表行本身必须清理
               remove = [k in ('list_tool', 'list_app') for k in kinds]
 
-              # 2) 迭代传播：仅当 sep_comment / hr 与“已标记清理”的行相邻时才清理，
-              #    这样页脚或正文中远离列表的独立 <hr>/注释会被保留
+              # 迭代传播：仅当 sep_comment / hr 与已标记清理的行相邻时才清理，
+              # 这样页脚或正文中远离列表的独立 <hr>/注释会被保留
               changed = True
               while changed:
                   changed = False
@@ -188,7 +185,7 @@ jobs:
                           remove[i] = True
                           changed = True
 
-              # 3) 在第一个待清理位置插入新块，其余待清理行跳过
+              # 在第一个待清理位置插入新块，其余待清理行跳过
               for i, line in enumerate(lines):
                   if remove[i]:
                       if not inserted:
@@ -197,7 +194,6 @@ jobs:
                       continue
                   new_lines.append(line)
 
-          # 原文件不存在或没有任何旧列表行，则直接追加
           if not inserted:
               new_lines.extend(generated_block)
 
