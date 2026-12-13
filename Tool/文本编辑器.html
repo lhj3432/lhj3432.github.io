@@ -1,142 +1,472 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>本地文本编辑器</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: "Microsoft YaHei", monospace;
-        }
-        body {
-            background-color: #000;
-            color: #fff;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        .toolbar {
-            padding: 12px;
-            background-color: #1a1a1a;
-            display: flex;
-            gap: 10px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-        button {
-            padding: 8px 16px;
-            background-color: #2d2d2d;
-            color: #fff;
-            border: 1px solid #444;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: background 0.2s;
-            touch-action: manipulation;
-            -webkit-tap-highlight-color: transparent;
-        }
-        button:hover {
-            background-color: #444;
-        }
-        #fileInput {
-            display: none;
-        }
-        #editor {
-            flex: 1;
-            width: 100%;
-            padding: 15px;
-            background-color: #000;
-            color: #ffffff;
-            border: none;
-            outline: none;
-            resize: none;
-            font-size: 16px;
-            line-height: 1.5;
-        }
-        .filename {
-            color: #ccc;
-            font-size: 14px;
-            margin-left: auto;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本地文本编辑器</title>
+<style>
+  :root{
+    --bg:#ffffff; --panel:#f3f4f6; --text:#1f2328; --border:#d0d7de;
+    --accent:#0969da; --muted:#6e7781; --hover:#eaeef2;
+  }
+  html[data-theme="dark"]{
+    --bg:#0d1117; --panel:#161b22; --text:#e6edf3; --border:#30363d;
+    --accent:#4493f8; --muted:#8b949e; --hover:#21262d;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:var(--bg);color:var(--text);overflow:hidden;
+    display:flex;flex-direction:column;
+    font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  .bar{
+    display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+    padding:6px 8px;background:var(--panel);border-bottom:1px solid var(--border);
+  }
+  .bar + .bar{border-top:none}
+  button,.btn{
+    font:inherit;font-size:13px;line-height:1;padding:6px 10px;border-radius:6px;
+    border:1px solid var(--border);background:var(--bg);color:var(--text);
+    cursor:pointer;white-space:nowrap;user-select:none;
+    transition:background .15s,border-color .15s,color .15s;
+  }
+  button:hover:not(:disabled),.btn:hover{background:var(--hover);border-color:var(--accent);color:var(--accent)}
+  button:active:not(:disabled){transform:translateY(1px)}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  input[type=text]{
+    font:inherit;font-size:13px;padding:6px 8px;border-radius:6px;min-width:0;
+    border:1px solid var(--border);background:var(--bg);color:var(--text);outline:none;
+  }
+  input[type=text]:focus{border-color:var(--accent)}
+  #searchInput{flex:1 1 150px}
+  #replaceInput{flex:1 1 150px}
+  .chk{
+    display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted);
+    cursor:pointer;white-space:nowrap;user-select:none;padding:0 2px;
+  }
+  .chk input{accent-color:var(--accent);cursor:pointer;margin:0}
+  .info{
+    font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;
+    min-width:56px;text-align:center;white-space:nowrap;
+  }
+  .fname{
+    flex:1 1 80px;font-size:12px;color:var(--muted);text-align:right;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;
+  }
+  #editor{
+    flex:1;min-height:0;width:100%;border:0;outline:0;resize:none;
+    padding:10px 12px;background:var(--bg);color:var(--text);
+    font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+    tab-size:4;white-space:pre-wrap;overflow-wrap:break-word;
+  }
+  #editor::placeholder{color:var(--muted)}
+</style>
 </head>
 <body>
-    <div class="toolbar">
-        <button id="openBtn">打开本地文件</button>
-        <button id="saveBtn">保存文件</button>
-        <button id="clearBtn">清空</button>
-        <span class="filename" id="fileName">未打开文件</span>
-    </div>
-    <textarea id="editor" placeholder="请打开文件或直接编辑内容..."></textarea>
 
-    <input type="file" id="fileInput">
-    <script>
-        const fileInput = document.getElementById('fileInput');
-        const editor = document.getElementById('editor');
-        const saveBtn = document.getElementById('saveBtn');
-        const openBtn = document.getElementById('openBtn');
-        const clearBtn = document.getElementById('clearBtn');
-        const fileName = document.getElementById('fileName');
-        
-        let currentFile = '';
+<div class="bar">
+  <label class="btn" for="fileInput">打开文件</label>
+  <input type="file" id="fileInput" hidden>
+  <button id="downloadBtn">下载</button>
+  <button id="undoBtn" disabled>撤销 0/3</button>
+  <button id="clearBtn">清空</button>
+  <span class="fname" id="fileName">未打开文件</span>
+  <button id="themeBtn" title="切换日夜模式">🌙</button>
+</div>
 
-        // 打开文件
-        openBtn.addEventListener('click', () => fileInput.click());
-        fileInput.addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            
-            const reader = new FileReader();
-            reader.onload = (event) => {
-                editor.value = event.target.result;
-                currentFile = file.name;
-                fileName.textContent = `当前文件：${currentFile}`;
-            };
-            reader.readAsText(file, 'UTF-8');
-        });
+<div class="bar">
+  <input type="text" id="searchInput" placeholder="搜索内容…（回车定位下一个）">
+  <input type="text" id="replaceInput" placeholder="替换为…">
+  <label class="chk"><input type="checkbox" id="regexChk">正则</label>
+  <span class="info" id="matchInfo">0 / 0</span>
+  <button id="prevBtn" title="上一个匹配">↑</button>
+  <button id="nextBtn" title="下一个匹配">↓</button>
+  <button id="replaceBtn">替换</button>
+  <button id="replaceAllBtn">全部替换</button>
+</div>
 
-        // 保存文件（支持自定义文件名）
-        saveBtn.addEventListener('click', () => {
-            const content = editor.value;
-            if (!content) {
-                alert('编辑内容不能为空！');
-                return;
-            }
+<textarea id="editor" spellcheck="false" placeholder="在此输入内容，或点击「打开文件」…"></textarea>
 
-            // 默认文件名
-            const defaultName = currentFile || 'untitled.txt';
-            // 弹窗输入自定义文件名
-            let inputName = prompt('请输入保存的文件名', defaultName);
-            
-            // 用户取消
-            if (inputName === null) return;
-            // 空则用默认
-            inputName = inputName.trim() || defaultName;
+<script>
+(function () {
+  'use strict';
 
-            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-            const a = document.createElement('a');
-            const url = URL.createObjectURL(blob);
-            a.href = url;
-            a.download = inputName;
-            a.click();
-            URL.revokeObjectURL(url);
+  const $ = id => document.getElementById(id);
+  const editor      = $('editor');
+  const searchInput = $('searchInput');
+  const replaceInput= $('replaceInput');
+  const regexChk    = $('regexChk');
+  const matchInfo   = $('matchInfo');
+  const fileNameEl  = $('fileName');
+  const undoBtn     = $('undoBtn');
+  const fileInput   = $('fileInput');
+  const themeBtn    = $('themeBtn');
 
-            // 更新当前文件名
-            currentFile = inputName;
-            fileName.textContent = `当前文件：${currentFile}`;
-            
-            alert('文件保存成功！');
-        });
+  let currentFile = null;
+  let matches = [];
+  let matchIndex = -1;
+  let regexInvalid = false;
 
-        // 清空内容
-        clearBtn.addEventListener('click', () => {
-            editor.value = '';
-            currentFile = '';
-            fileName.textContent = '未打开文件';
-        });
-    </script>
+  /* ================= 撤销（最多 3 次完整操作） ================= */
+  const MAX_UNDO = 5;
+  const undoStack = [];
+  let prevValue = editor.value;   // 上一次已知的文本
+  let pendingBase = null;         // 本次操作开始前的文本
+  let pendingSel = null;          // 本次操作开始前的选区
+  let commitTimer = null;
+
+  function updateUndoBtn() {
+    const n = undoStack.length;
+    undoBtn.textContent = '撤销 ' + n + '/' + MAX_UNDO;
+    undoBtn.disabled = (n === 0 && pendingBase === null);
+  }
+
+  function commitPending() {
+    clearTimeout(commitTimer);
+    commitTimer = null;
+    if (pendingBase !== null && pendingBase !== editor.value) {
+      undoStack.push({ text: pendingBase, sel: pendingSel || [0, 0] });
+      while (undoStack.length > MAX_UNDO) undoStack.shift();
+    }
+    pendingBase = null;
+    pendingSel = null;
+    updateUndoBtn();
+  }
+
+  function scheduleCommit() {
+    clearTimeout(commitTimer);
+    commitTimer = setTimeout(commitPending, 3000); // 停顿 3s 视为一次操作结束
+  }
+
+  function noteEditStart() {
+    if (pendingBase === null) {
+      pendingBase = prevValue;
+      pendingSel = [editor.selectionStart, editor.selectionEnd];
+    }
+  }
+
+  editor.addEventListener('beforeinput', noteEditStart);
+
+  let matchTimer = null;
+  editor.addEventListener('input', function () {
+    noteEditStart();
+    prevValue = editor.value;
+    scheduleCommit();
+    updateUndoBtn();
+    clearTimeout(matchTimer);
+    matchTimer = setTimeout(function () { computeMatches(); renderInfo(); }, 220);
+  });
+
+  function doUndo() {
+    commitPending();
+    if (!undoStack.length) return;
+    const st = undoStack.pop();
+    const sel = st.sel || [0, 0];
+    editor.value = st.text;
+    prevValue = st.text;
+    pendingBase = null;
+    pendingSel = null;
+    editor.focus({ preventScroll: true });
+    const a = Math.min(sel[0], st.text.length);
+    const b = Math.min(sel[1], st.text.length);
+    editor.setSelectionRange(a, b);
+    updateUndoBtn();
+    computeMatches();
+    renderInfo();
+  }
+
+  undoBtn.addEventListener('click', doUndo);
+
+  /** 程序化修改文本（会记录撤销） */
+  function applyEdit(newText, selStart, selEnd) {
+    commitPending();
+    if (newText !== editor.value) {
+      undoStack.push({
+        text: editor.value,
+        sel: [editor.selectionStart, editor.selectionEnd]
+      });
+      while (undoStack.length > MAX_UNDO) undoStack.shift();
+    }
+    editor.value = newText;
+    prevValue = newText;
+    pendingBase = null;
+    pendingSel = null;
+    const s = Math.min(selStart == null ? 0 : selStart, newText.length);
+    const e = Math.min(selEnd == null ? s : selEnd, newText.length);
+    editor.setSelectionRange(s, e);
+    updateUndoBtn();
+    computeMatches();
+    renderInfo();
+  }
+
+  /* ================= 搜索 ================= */
+  function computeMatches() {
+    const q = searchInput.value;
+    const text = editor.value;
+    matches = [];
+    matchIndex = -1;
+    regexInvalid = false;
+    if (!q) return;
+
+    const LIMIT = 50000;
+    if (regexChk.checked) {
+      let re;
+      try { re = new RegExp(q, 'g'); }
+      catch (e) { regexInvalid = true; return; }
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        if (m[0].length === 0) {
+          re.lastIndex++;
+          if (re.lastIndex > text.length) break;
+          continue;
+        }
+        matches.push({ index: m.index, length: m[0].length });
+        if (matches.length >= LIMIT) break;
+      }
+    } else {
+      let i = 0;
+      while (true) {
+        const j = text.indexOf(q, i);
+        if (j === -1) break;
+        matches.push({ index: j, length: q.length });
+        i = j + q.length;
+        if (matches.length >= LIMIT) break;
+      }
+    }
+    if (matches.length) matchIndex = 0;
+  }
+
+  function renderInfo() {
+    if (regexInvalid) {
+      matchInfo.textContent = '✕ 正则';
+      matchInfo.title = '正则表达式无效';
+      return;
+    }
+    matchInfo.title = '当前 / 总匹配数';
+    matchInfo.textContent = matches.length ? (matchIndex + 1) + ' / ' + matches.length : '0 / 0';
+  }
+
+  /* 精确滚动到指定字符位置（用隐藏镜像测量） */
+  let mirrorEl = null;
+  function scrollToIndex(index) {
+    const cs = getComputedStyle(editor);
+    if (!mirrorEl) {
+      mirrorEl = document.createElement('div');
+      mirrorEl.style.cssText =
+        'position:absolute;top:0;left:-99999px;visibility:hidden;pointer-events:none;overflow:hidden;';
+      document.body.appendChild(mirrorEl);
+    }
+    const m = mirrorEl.style;
+    m.boxSizing = 'border-box';
+    m.width = editor.clientWidth + 'px';
+    m.padding = cs.paddingTop + ' ' + cs.paddingRight + ' ' + cs.paddingBottom + ' ' + cs.paddingLeft;
+    m.fontFamily = cs.fontFamily;
+    m.fontSize = cs.fontSize;
+    m.fontWeight = cs.fontWeight;
+    m.lineHeight = cs.lineHeight;
+    m.letterSpacing = cs.letterSpacing;
+    m.tabSize = cs.tabSize;
+    m.whiteSpace = 'pre-wrap';
+    m.overflowWrap = 'break-word';
+
+    mirrorEl.textContent = editor.value.slice(0, index);
+    const span = document.createElement('span');
+    span.textContent = editor.value.slice(index, index + 1) || ' ';
+    mirrorEl.appendChild(span);
+
+    const y = span.offsetTop - parseFloat(cs.paddingTop || 0);
+    const h = editor.clientHeight;
+    if (y < editor.scrollTop || y > editor.scrollTop + h - 40) {
+      editor.scrollTop = Math.max(0, y - h * 0.4);
+    }
+  }
+
+  function jumpTo(i, focusEditor) {
+    if (!matches.length) return;
+    const n = matches.length;
+    matchIndex = ((i % n) + n) % n;
+    const mm = matches[matchIndex];
+    editor.setSelectionRange(mm.index, mm.index + mm.length);
+    scrollToIndex(mm.index);
+    if (focusEditor) editor.focus({ preventScroll: true });
+    renderInfo();
+  }
+
+  function refreshSearch(doJump) {
+    computeMatches();
+    renderInfo();
+    if (doJump && matches.length) jumpTo(0, false);
+  }
+
+  let searchTimer = null;
+  searchInput.addEventListener('input', function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () { refreshSearch(true); }, 120);
+  });
+  searchInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      jumpTo(matchIndex + (e.shiftKey ? -1 : 1), true);
+    }
+  });
+  regexChk.addEventListener('change', function () { refreshSearch(true); });
+
+  $('prevBtn').addEventListener('click', function () { jumpTo(matchIndex - 1, true); });
+  $('nextBtn').addEventListener('click', function () { jumpTo(matchIndex + 1, true); });
+
+  /* ================= 替换 ================= */
+  $('replaceBtn').addEventListener('click', function () {
+    if (!matches.length || matchIndex < 0) return;
+    const mm = matches[matchIndex];
+    const rep = replaceInput.value;
+    const text = editor.value;
+    const newText = text.slice(0, mm.index) + rep + text.slice(mm.index + mm.length);
+    const caret = mm.index + rep.length;
+    applyEdit(newText, caret, caret);
+
+    // 定位到替换位置之后的下一个匹配
+    const target = caret;
+    let idx = -1;
+    for (let i = 0; i < matches.length; i++) {
+      if (matches[i].index >= target) { idx = i; break; }
+    }
+    if (idx === -1 && matches.length) idx = 0;
+    if (idx >= 0) jumpTo(idx, true);
+  });
+
+  $('replaceAllBtn').addEventListener('click', function () {
+    const q = searchInput.value;
+    if (!q) return;
+    const rep = replaceInput.value;
+    let newText;
+    if (regexChk.checked) {
+      let re;
+      try { re = new RegExp(q, 'g'); }
+      catch (e) { alert('正则表达式无效'); return; }
+      newText = editor.value.replace(re, rep);
+    } else {
+      newText = editor.value.split(q).join(rep);
+    }
+    if (newText === editor.value) return;
+    applyEdit(newText, editor.selectionStart, editor.selectionEnd);
+  });
+
+  /* ================= 清空 ================= */
+  $('clearBtn').addEventListener('click', function () {
+    if (!editor.value) return;
+    if (!confirm('确定清空全部内容吗？（可撤销）')) return;
+    applyEdit('', 0, 0);
+  });
+
+  /* ================= 打开文件 ================= */
+  async function readFile(file) {
+    const buf = await file.arrayBuffer();
+    let text = new TextDecoder('utf-8', { fatal: false }).decode(buf);
+    if (text.indexOf('\uFFFD') !== -1) {
+      try {
+        const alt = new TextDecoder('gb18030').decode(buf);
+        if (alt.indexOf('\uFFFD') === -1) text = alt;
+      } catch (_) { /* 忽略 */ }
+    }
+    return text;
+  }
+
+  fileInput.addEventListener('change', async function (e) {
+    const f = e.target.files && e.target.files[0];
+    fileInput.value = '';
+    if (!f) return;
+    try {
+      const text = await readFile(f);
+      currentFile = f;
+      fileNameEl.textContent = f.name;
+      fileNameEl.title = f.name;
+
+      undoStack.length = 0;
+      pendingBase = null;
+      pendingSel = null;
+      clearTimeout(commitTimer);
+
+      editor.value = text;
+      prevValue = text;
+      editor.setSelectionRange(0, 0);
+      editor.scrollTop = 0;
+      updateUndoBtn();
+      computeMatches();
+      renderInfo();
+    } catch (err) {
+      alert('读取文件失败：' + (err && err.message ? err.message : err));
+    }
+  });
+
+  /* ================= 下载 ================= */
+  $('downloadBtn').addEventListener('click', function () {
+    const name = currentFile ? currentFile.name : '未命名.txt';
+    let type = (currentFile && currentFile.type) || 'text/plain';
+    if (/^text\//i.test(type) && !/charset/i.test(type)) type += ';charset=utf-8';
+
+    const blob = new Blob([editor.value], { type: type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;              // 保持原文件名与扩展名
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  });
+
+  /* ================= 日夜模式 ================= */
+  function setTheme(t) {
+    document.documentElement.dataset.theme = t;
+    themeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
+    themeBtn.title = t === 'dark' ? '切换到日间模式' : '切换到夜间模式';
+    try { localStorage.setItem('te-theme', t); } catch (_) {}
+  }
+  themeBtn.addEventListener('click', function () {
+    setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  });
+
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem('te-theme'); } catch (_) {}
+  if (!savedTheme) {
+    savedTheme = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  setTheme(savedTheme);
+
+  /* ================= 快捷键 ================= */
+  document.addEventListener('keydown', function (e) {
+    const mod = e.ctrlKey || e.metaKey;
+    if (!mod) return;
+    const k = e.key.toLowerCase();
+    if (k === 'z' && !e.shiftKey) {
+      e.preventDefault();
+      doUndo();
+    } else if (k === 'f') {
+      e.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    } else if (k === 's') {
+      e.preventDefault();
+      $('downloadBtn').click();
+    }
+  });
+
+  /* 初始化 */
+  updateUndoBtn();
+  renderInfo();
+
+  // 离开页面前提交未落盘的操作记录
+  window.addEventListener('beforeunload', function (e) {
+    if (pendingBase !== null && pendingBase !== editor.value) {
+      // 仅提示有未保存改动
+      if (editor.value !== '') {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    }
+  });
+})();
+</script>
 </body>
 </html>
