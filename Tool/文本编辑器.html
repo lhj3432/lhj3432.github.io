@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>本地文本编辑器</title>
 <style>
   :root{
@@ -14,11 +14,15 @@
     --accent:#4493f8; --muted:#8b949e; --hover:#21262d;
   }
   *{box-sizing:border-box}
-  html,body{height:100%;margin:0}
+  html{height:100%;overflow:hidden}
   body{
+    margin:0;
+    position:fixed;
+    top:var(--vv-top, 0px);    /* 跟随视觉视口顶部，避免键盘弹起时被推走 */
+    left:0;right:0;
+    height:var(--app-height, 100dvh);
     background:var(--bg);color:var(--text);overflow:hidden;
     display:flex;flex-direction:column;
-    height:100vh;height:100dvh;
     font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
   }
   /* 顶部所有栏的容器：始终置顶、不参与编辑区滚动 */
@@ -93,7 +97,6 @@
     user-select:none;
     position:relative;
   }
-  /* 紧凑模式：行号位数 >= 5 时缩小字号与内边距 */
   .gutter.compact{
     font-size:11px;
     padding:0 3px;
@@ -116,6 +119,7 @@
     width:100%;border:0;outline:0;resize:none;
     overflow:auto;
     overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
     padding:10px 12px;background:var(--bg);color:var(--text);
     font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
     tab-size:4;white-space:pre-wrap;overflow-wrap:break-word;
@@ -127,12 +131,10 @@
 
 <!-- 顶部栏容器：始终固定，不随编辑区滚动 -->
 <div class="top">
-  <!-- 第一排：文件指示 -->
   <div class="bar bar-file">
     <span class="fname" id="fileName" title="未打开文件">未打开文件</span>
   </div>
 
-  <!-- 第二排：操作按钮 -->
   <div class="bar">
     <label class="btn" for="fileInput">打开文件</label>
     <input type="file" id="fileInput" hidden>
@@ -142,14 +144,12 @@
     <button id="themeBtn" title="切换日夜模式">🌙</button>
   </div>
 
-  <!-- 第三排：搜索、替换、正则（禁止换行，正则固定在此排） -->
   <div class="bar bar-nowrap">
     <input type="text" id="searchInput" placeholder="搜索内容…（回车定位下一个）">
     <input type="text" id="replaceInput" placeholder="替换为…">
     <label class="chk"><input type="checkbox" id="regexChk">正则</label>
   </div>
 
-  <!-- 第四排：匹配信息与操作按钮 -->
   <div class="bar">
     <span class="info" id="matchInfo">0 / 0</span>
     <button id="prevBtn" title="上一个匹配">↑</button>
@@ -169,6 +169,52 @@
 <script>
 (function () {
   'use strict';
+
+  /* ============================================================
+     移动端键盘适配
+     ------------------------------------------------------------
+     1. viewport meta 中启用 interactive-widget=resizes-content，
+        支持该特性的浏览器会直接缩小布局视口，顶部自然不动。
+     2. 不支持时兜底：通过 visualViewport 计算视觉视口高度与
+        顶部偏移，写入 CSS 变量 --app-height / --vv-top，
+        让 body 始终贴合可视区域，顶部栏不会被键盘顶上去。
+     ============================================================ */
+  (function setupViewportFit() {
+    const vv = window.visualViewport;
+    let rafId = null;
+
+    function apply() {
+      rafId = null;
+      let h, top;
+      if (vv) {
+        h = vv.height;
+        top = vv.offsetTop;
+      } else {
+        h = window.innerHeight;
+        top = 0;
+      }
+      if (!isFinite(h) || h <= 0) h = window.innerHeight || 600;
+      if (!isFinite(top)) top = 0;
+      const root = document.documentElement.style;
+      root.setProperty('--app-height', Math.round(h) + 'px');
+      root.setProperty('--vv-top', Math.round(top) + 'px');
+    }
+
+    function schedule() {
+      if (rafId) return;
+      rafId = requestAnimationFrame(apply);
+    }
+
+    if (vv) {
+      vv.addEventListener('resize', schedule, { passive: true });
+      vv.addEventListener('scroll', schedule, { passive: true });
+    }
+    window.addEventListener('resize', schedule, { passive: true });
+    window.addEventListener('orientationchange', function () {
+      setTimeout(schedule, 150);
+    });
+    apply();
+  })();
 
   const $ = id => document.getElementById(id);
   const editor      = $('editor');
@@ -216,17 +262,14 @@
     gutterInner.style.transform = 'translateY(' + (-editor.scrollTop) + 'px)';
   }
 
-  /* 根据行数设置行号栏宽度；位数多时进入紧凑模式 */
   function setGutterWidth(lineCount) {
     const digits = String(lineCount).length;
     const compact = digits >= 5;
     gutter.classList.toggle('compact', compact);
 
-    // 紧凑模式字号 11px，普通模式 13px
-    // 等宽字体单字符宽度约：13px 时 7.8px，11px 时 6.6px
     const chW = compact ? 6.6 : 7.8;
-    const padW = compact ? 6 : 12;   // 左右 padding 合计
-    const borderW = 1;                // border-right
+    const padW = compact ? 6 : 12;
+    const borderW = 1;
     const textW = digits * chW;
     let w = Math.ceil(textW + padW + borderW);
     if (w > 56) w = 56;
@@ -259,16 +302,13 @@
     const lines = text.split('\n');
     const lineCount = lines.length;
 
-    // 上下内边距与编辑区保持一致
     gutterInner.style.paddingTop = cs.paddingTop;
     gutterInner.style.paddingBottom = cs.paddingBottom;
 
-    // 宽度按行号位数自适应，上限 56px
     setGutterWidth(lineCount);
 
     const lineH = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) * 1.55) || 20;
 
-    // 大文件降级：忽略软换行测量，按固定行高
     if (lineCount > 6000 || contentW <= 0) {
       buildGutterSimple(lineCount, lineH);
       return;
@@ -278,7 +318,6 @@
     m.style.width = contentW + 'px';
     applyFontToMirror(m.style, cs);
 
-    // 构建镜像行（空行用不换行空格占位，保证高度正确）
     m.textContent = '';
     const frag = document.createDocumentFragment();
     for (let i = 0; i < lineCount; i++) {
@@ -288,7 +327,6 @@
     }
     m.appendChild(frag);
 
-    // 用小数精确测量每行高度（与 textarea 的软换行对齐）
     const mRect = m.getBoundingClientRect();
     const totalH = mRect.height;
     const children = m.children;
@@ -323,7 +361,6 @@
 
   editor.addEventListener('scroll', syncGutterScroll, { passive: true });
 
-  // 编辑区尺寸变化（如出现滚动条、窗口缩放）时重建行号
   if (window.ResizeObserver) {
     let lastW = -1, lastH = -1;
     const ro = new ResizeObserver(function () {
