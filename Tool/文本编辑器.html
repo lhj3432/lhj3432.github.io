@@ -264,7 +264,7 @@
 
   function setGutterWidth(lineCount) {
     const digits = String(lineCount).length;
-    const compact = digits >= 2;
+    const compact = digits >= 5;
     gutter.classList.toggle('compact', compact);
 
     const chW = compact ? 6.6 : 7.8;
@@ -373,9 +373,9 @@
     ro.observe(editor);
   }
 
-  /* ================= 撤销（最多 5 次完整操作，间隔 3s） ================= */
-  const MAX_UNDO = 5;
-  const COMMIT_DELAY = 3000;
+  /* ================= 撤销（最多 10 次完整操作，间隔 30s） ================= */
+  const MAX_UNDO = 10;
+  const COMMIT_DELAY = 60000;
   const undoStack = [];
   let prevValue = editor.value;
   let pendingBase = null;
