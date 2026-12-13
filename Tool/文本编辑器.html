@@ -18,14 +18,13 @@
   body{
     margin:0;
     position:fixed;
-    top:var(--vv-top, 0px);    /* 跟随视觉视口顶部，避免键盘弹起时被推走 */
+    top:var(--vv-top, 0px);
     left:0;right:0;
     height:var(--app-height, 100dvh);
     background:var(--bg);color:var(--text);overflow:hidden;
     display:flex;flex-direction:column;
     font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
   }
-  /* 顶部所有栏的容器：始终置顶、不参与编辑区滚动 */
   .top{
     flex:0 0 auto;
     position:relative;
@@ -74,6 +73,31 @@
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   }
 
+  /* 正则规范文字链接：不跨行，与整体风格一致 */
+  .doc-link{
+    flex:0 0 auto;
+    white-space:nowrap;
+    font-size:13px;
+    line-height:1;
+    color:var(--accent);
+    text-decoration:none;
+    padding:6px 2px;
+    border-bottom:1px dashed transparent;
+    transition:border-color .15s, color .15s;
+    cursor:pointer;
+    user-select:none;
+  }
+  .doc-link:hover{
+    color:var(--accent);
+    border-bottom-color:var(--accent);
+  }
+  .doc-link:visited{color:var(--accent)}
+  .doc-link:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+    border-radius:4px;
+  }
+
   /* 编辑区容器：行号栏 + 文本域 */
   .editor-wrap{
     flex:1 1 0;
@@ -82,7 +106,6 @@
     overflow:hidden;
     background:var(--bg);
   }
-  /* 行号栏：宽度自动计算，上限 56px，超出行数自动紧凑 */
   .gutter{
     flex:0 0 auto;
     box-sizing:border-box;
@@ -111,7 +134,6 @@
     padding-right:2px;
     line-height:inherit;
   }
-  /* 文本域：内部独立滚动 */
   #editor{
     flex:1 1 0;
     min-width:0;
@@ -156,6 +178,7 @@
     <button id="nextBtn" title="下一个匹配">↓</button>
     <button id="replaceBtn">替换</button>
     <button id="replaceAllBtn">全部替换</button>
+    <a class="doc-link" href="./文本编辑器-正则-使用规范.html" target="_blank" rel="noopener noreferrer">正则规范</a>
   </div>
 </div>
 
@@ -172,12 +195,6 @@
 
   /* ============================================================
      移动端键盘适配
-     ------------------------------------------------------------
-     1. viewport meta 中启用 interactive-widget=resizes-content，
-        支持该特性的浏览器会直接缩小布局视口，顶部自然不动。
-     2. 不支持时兜底：通过 visualViewport 计算视觉视口高度与
-        顶部偏移，写入 CSS 变量 --app-height / --vv-top，
-        让 body 始终贴合可视区域，顶部栏不会被键盘顶上去。
      ============================================================ */
   (function setupViewportFit() {
     const vv = window.visualViewport;
@@ -264,7 +281,7 @@
 
   function setGutterWidth(lineCount) {
     const digits = String(lineCount).length;
-    const compact = digits >= 5;
+    const compact = digits >= 2;
     gutter.classList.toggle('compact', compact);
 
     const chW = compact ? 6.6 : 7.8;
@@ -373,9 +390,9 @@
     ro.observe(editor);
   }
 
-  /* ================= 连续撤销（最多 60 次完整操作，间隔 15s） ================= */
+  /* ================= 撤销（最多 60 次完整操作，间隔 10s） ================= */
   const MAX_UNDO = 60;
-  const COMMIT_DELAY = 15000;
+  const COMMIT_DELAY = 10000;
   const undoStack = [];
   let prevValue = editor.value;
   let pendingBase = null;
