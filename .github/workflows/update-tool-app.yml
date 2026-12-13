@@ -1,4 +1,4 @@
-name: Update-readme
+name: Add(tool-app)
 
 on:
   push:
@@ -30,13 +30,11 @@ jobs:
               print(f"Directory not found: {tool_dir}", file=sys.stderr)
               sys.exit(1)
 
-          # Tool 目录下第一级的 .html 文件，按名称排序
           tool_files = sorted(
               f for f in os.listdir(tool_dir)
               if f.lower().endswith(".html") and os.path.isfile(os.path.join(tool_dir, f))
           )
 
-          # App 目录（同级）下第一级的 .html 文件，按名称排序；目录不存在则视为空
           app_files = []
           if os.path.isdir(app_dir):
               app_files = sorted(
@@ -44,7 +42,6 @@ jobs:
                   if f.lower().endswith(".html") and os.path.isfile(os.path.join(app_dir, f))
               )
 
-          # 保留原 README 中所有以 # 开头的行
           preserved = []
           if os.path.exists(readme):
               with open(readme, "r", encoding="utf-8") as f:
@@ -52,7 +49,6 @@ jobs:
                       if line.startswith("#"):
                           preserved.append(line.rstrip("\n"))
 
-          # Tool / App 条目生成（数字 1 固定不变；中括号内显示去掉 .html 后缀的文件名）
           tool_lines = [
               f"1. [{os.path.splitext(name)[0]}](./Tool/{name})"
               for name in tool_files
@@ -65,7 +61,6 @@ jobs:
           has_tool = bool(tool_lines)
           has_app = bool(app_lines)
 
-          # Tool 前、Tool/App 之间、App 后分别用 --- 分隔；空列表侧不加多余分隔
           body = []
           if has_tool or has_app:
               body.append("---")
@@ -84,7 +79,7 @@ jobs:
 
           lines = list(preserved)
           if lines:
-              lines.append("")  # 标题与正文之间留空行
+              lines.append("")
           lines.extend(body)
 
           with open(readme, "w", encoding="utf-8") as f:
@@ -108,13 +103,11 @@ jobs:
               print(f"Directory not found: {tool_dir}", file=sys.stderr)
               sys.exit(1)
 
-          # Tool 目录下第一级的 .html 文件，按名称排序
           tool_files = sorted(
               f for f in os.listdir(tool_dir)
               if f.lower().endswith(".html") and os.path.isfile(os.path.join(tool_dir, f))
           )
 
-          # App 目录（同级）下第一级的 .html 文件，按名称排序；目录不存在则视为空
           app_files = []
           if os.path.isdir(app_dir):
               app_files = sorted(
@@ -122,9 +115,6 @@ jobs:
                   if f.lower().endswith(".html") and os.path.isfile(os.path.join(app_dir, f))
               )
 
-          # 生成统一格式的条目
-          # Tool: <li><a href="./Tool/文件名.html">文件名</a></li>
-          # App:  <li><a href="./App/文件名.html">文件名</a></li>
           tool_generated = [
               f'<li><a href="./Tool/{name}">{os.path.splitext(name)[0]}</a></li>'
               for name in tool_files
@@ -134,7 +124,6 @@ jobs:
               for name in app_files
           ]
 
-          # Tool 前、Tool/App 之间、App 后分别用红色 <hr> 三行块分隔
           separator_lines = [
               '<!-- ↓橙色-粗0.3-宽为margin的80%↓ -->',
               '<hr style="border: none; height: 0.3px; background-color: orange; width: 80%; margin: 2px auto;">',
@@ -156,54 +145,59 @@ jobs:
           if has_tool or has_app:
               generated_block.extend(separator_lines)
 
-          # 匹配现有 index.html 中需要被替换的行
           tool_pattern = re.compile(r'^\s*<li><a href="\./Tool/[^"]*">.*</a></li>\s*$')
           app_pattern = re.compile(r'^\s*<li><a href="\./App/[^"]*">.*</a></li>\s*$')
 
-          # 旧分隔块三行的归一化字符串，用于整体识别并跳过
-          sep_first = separator_lines[0].strip()
-          sep_second = separator_lines[1].strip()
-          sep_third = separator_lines[2].strip()
+          def classify(s):
+              t = s.strip()
+              if '↓橙色-粗0.3' in t or '↑横线↑margin' in t:
+                  return 'sep_comment'
+              if t.startswith('<hr'):
+                  return 'hr'
+              if tool_pattern.match(s):
+                  return 'list_tool'
+              if app_pattern.match(s):
+                  return 'list_app'
+              return 'other'
 
           new_lines = []
           inserted = False
 
           if os.path.exists(index_file):
               with open(index_file, "r", encoding="utf-8") as f:
-                  orig_lines = f.readlines()
+                  lines = [line.rstrip("\n") for line in f.readlines()]
 
-              i = 0
-              while i < len(orig_lines):
-                  raw = orig_lines[i]
-                  stripped = raw.rstrip("\n")
+              kinds = [classify(line) for line in lines]
 
-                  # 跳过旧的 Tool/App 分隔块（连续三行）
-                  is_sep = (
-                      stripped.strip() == sep_first
-                      and i + 2 < len(orig_lines)
-                      and orig_lines[i + 1].rstrip("\n").strip() == sep_second
-                      and orig_lines[i + 2].rstrip("\n").strip() == sep_third
-                  )
-                  if is_sep:
+              # 1) 列表行本身必须清理
+              remove = [k in ('list_tool', 'list_app') for k in kinds]
+
+              # 2) 迭代传播：仅当 sep_comment / hr 与“已标记清理”的行相邻时才清理，
+              #    这样页脚或正文中远离列表的独立 <hr>/注释会被保留
+              changed = True
+              while changed:
+                  changed = False
+                  for i, k in enumerate(kinds):
+                      if remove[i]:
+                          continue
+                      if k not in ('sep_comment', 'hr'):
+                          continue
+                      prev_del = i > 0 and remove[i - 1]
+                      next_del = i + 1 < len(lines) and remove[i + 1]
+                      if prev_del or next_del:
+                          remove[i] = True
+                          changed = True
+
+              # 3) 在第一个待清理位置插入新块，其余待清理行跳过
+              for i, line in enumerate(lines):
+                  if remove[i]:
                       if not inserted:
                           new_lines.extend(generated_block)
                           inserted = True
-                      i += 3
                       continue
+                  new_lines.append(line)
 
-                  # 跳过旧的 Tool/App 列表项
-                  if tool_pattern.match(raw) or app_pattern.match(raw):
-                      if not inserted:
-                          new_lines.extend(generated_block)
-                          inserted = True
-                      i += 1
-                      continue
-
-                  # 非 Tool/App 行原样保留
-                  new_lines.append(stripped)
-                  i += 1
-
-          # 若原文件不存在或没有任何 Tool/App 行，则把生成的列表追加到末尾
+          # 原文件不存在或没有任何旧列表行，则直接追加
           if not inserted:
               new_lines.extend(generated_block)
 
