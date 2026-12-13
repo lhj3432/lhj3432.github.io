@@ -25,6 +25,8 @@
     padding:6px 8px;background:var(--panel);border-bottom:1px solid var(--border);
   }
   .bar + .bar{border-top:none}
+  /* 第三排：禁止换行，正则固定在同一行 */
+  .bar-nowrap{flex-wrap:nowrap}
   button,.btn{
     font:inherit;font-size:13px;line-height:1;padding:6px 10px;border-radius:6px;
     border:1px solid var(--border);background:var(--bg);color:var(--text);
@@ -39,11 +41,13 @@
     border:1px solid var(--border);background:var(--bg);color:var(--text);outline:none;
   }
   input[type=text]:focus{border-color:var(--accent)}
-  #searchInput{flex:1 1 180px}
-  #replaceInput{flex:1 1 180px}
+  /* 输入框可收缩，保证正则始终留在第三排 */
+  #searchInput{flex:1 1 0;min-width:0}
+  #replaceInput{flex:1 1 0;min-width:0}
   .chk{
     display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted);
     cursor:pointer;white-space:nowrap;user-select:none;padding:0 2px;
+    flex:0 0 auto;   /* 正则不被压缩、不换行 */
   }
   .chk input{accent-color:var(--accent);cursor:pointer;margin:0}
   .info{
@@ -85,8 +89,8 @@
   <button id="themeBtn" title="切换日夜模式">🌙</button>
 </div>
 
-<!-- 第三排：搜索、替换、正则 -->
-<div class="bar">
+<!-- 第三排：搜索、替换、正则（禁止换行，正则固定在此排） -->
+<div class="bar bar-nowrap">
   <input type="text" id="searchInput" placeholder="搜索内容…（回车定位下一个）">
   <input type="text" id="replaceInput" placeholder="替换为…">
   <label class="chk"><input type="checkbox" id="regexChk">正则</label>
