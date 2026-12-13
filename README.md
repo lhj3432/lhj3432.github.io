@@ -1,8 +1,6 @@
 ## [返回主仓](https://github.com/lhj3432/lhj3432.github.io)
 # Tool目录列表 - [GithubPages](https://lhj3432.github.io/)
 
----
-
 1. [Car-车辆加油和消费记录](./Tool/Car-车辆加油和消费记录.html)
 1. [GKD订阅文件可视化工具](./Tool/GKD订阅文件可视化工具.html)
 1. [GitHub项目版本检测与下载](./Tool/GitHub项目版本检测与下载.html)
@@ -13,7 +11,6 @@
 1. [全屏显示字幕](./Tool/全屏显示字幕.html)
 1. [出勤和薪资计算](./Tool/出勤和薪资计算.html)
 1. [将本地html文件发布到独立GithubPages](./Tool/将本地html文件发布到独立GithubPages.html)
-1. [文本编辑器-正则-使用规范](./Tool/文本编辑器-正则-使用规范.html)
 1. [本地文本编辑器-正则-使用规范](./Tool/本地文本编辑器-正则-使用规范.html)
 1. [本地文本编辑器](./Tool/本地文本编辑器.html)
 1. [李跳跳自定义规则工具](./Tool/李跳跳自定义规则工具.html)
