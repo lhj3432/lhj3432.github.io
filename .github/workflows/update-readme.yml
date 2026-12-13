@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "Tool/**"
+      - "App/**"
   workflow_dispatch:
 
 permissions:
@@ -22,17 +23,26 @@ jobs:
           import os, sys
 
           tool_dir = "Tool"
+          app_dir = "App"
           readme = "README.md"
 
           if not os.path.isdir(tool_dir):
               print(f"Directory not found: {tool_dir}", file=sys.stderr)
               sys.exit(1)
 
-          # 目录下第一级的 .html 文件，按名称排序
-          files = sorted(
+          # Tool 目录下第一级的 .html 文件，按名称排序
+          tool_files = sorted(
               f for f in os.listdir(tool_dir)
               if f.lower().endswith(".html") and os.path.isfile(os.path.join(tool_dir, f))
           )
+
+          # App 目录（同级）下第一级的 .html 文件，按名称排序；目录不存在则视为空
+          app_files = []
+          if os.path.isdir(app_dir):
+              app_files = sorted(
+                  f for f in os.listdir(app_dir)
+                  if f.lower().endswith(".html") and os.path.isfile(os.path.join(app_dir, f))
+              )
 
           # 保留原 README 中所有以 # 开头的行
           preserved = []
@@ -42,19 +52,28 @@ jobs:
                       if line.startswith("#"):
                           preserved.append(line.rstrip("\n"))
 
-          # 生成列表，数字 1 固定不变；
-          # 中括号内显示去掉 .html 后缀的文件名，链接仍指向实际文件
-          lines = preserved + [
+          # Tool / App 条目生成（数字 1 固定不变；中括号内显示去掉 .html 后缀的文件名）
+          tool_lines = [
               f"1. [{os.path.splitext(name)[0]}](./Tool/{name})"
-              for name in files
+              for name in tool_files
           ]
+          app_lines = [
+              f"1. [{os.path.splitext(name)[0]}](./App/{name})"
+              for name in app_files
+          ]
+
+          # Tool 与 App 之间用 --- 分隔
+          lines = preserved + tool_lines
+          if tool_lines and app_lines:
+              lines.append("---")
+          lines.extend(app_lines)
 
           with open(readme, "w", encoding="utf-8") as f:
               f.write("\n".join(lines))
               if lines:
                   f.write("\n")
 
-          print(f"Wrote {len(files)} HTML entries to {readme}")
+          print(f"Wrote {len(tool_files)} Tool and {len(app_files)} App entries to {readme}")
           PYEOF
 
       - name: Regenerate root index.html
@@ -63,54 +82,109 @@ jobs:
           import os, sys, re
 
           tool_dir = "Tool"
+          app_dir = "App"
           index_file = "index.html"
 
           if not os.path.isdir(tool_dir):
               print(f"Directory not found: {tool_dir}", file=sys.stderr)
               sys.exit(1)
 
-          # 目录下第一级的 .html 文件，按名称排序
-          files = sorted(
+          # Tool 目录下第一级的 .html 文件，按名称排序
+          tool_files = sorted(
               f for f in os.listdir(tool_dir)
               if f.lower().endswith(".html") and os.path.isfile(os.path.join(tool_dir, f))
           )
 
-          # 为 Tool 目录下所有 .html 文件生成统一格式的条目
-          # <li><a href="./Tool/文件名.html">文件名</a></li>
-          generated = [
+          # App 目录（同级）下第一级的 .html 文件，按名称排序；目录不存在则视为空
+          app_files = []
+          if os.path.isdir(app_dir):
+              app_files = sorted(
+                  f for f in os.listdir(app_dir)
+                  if f.lower().endswith(".html") and os.path.isfile(os.path.join(app_dir, f))
+              )
+
+          # 生成统一格式的条目
+          # Tool: <li><a href="./Tool/文件名.html">文件名</a></li>
+          # App:  <li><a href="./App/文件名.html">文件名</a></li>
+          tool_generated = [
               f'<li><a href="./Tool/{name}">{os.path.splitext(name)[0]}</a></li>'
-              for name in files
+              for name in tool_files
+          ]
+          app_generated = [
+              f'<li><a href="./App/{name}">{os.path.splitext(name)[0]}</a></li>'
+              for name in app_files
           ]
 
-          # 匹配现有 index.html 中需要被替换的 Tool 行
-          # 仅匹配形如 <li><a href="./Tool/...">...</a></li> 的行
+          # Tool 与 App 之间的分隔块
+          separator_lines = [
+              '<!-- ↓红色-粗0.3-宽为margin的80%↓ -->',
+              '<hr style="border: none; height: 0.3px; background-color: red; width: 80%; margin: 2px auto;">',
+              '            <!-- ↑横线↑margin:上下行间距↑ -->',
+          ]
+
+          # 组合成完整块：Tool 列表 + 分隔块 + App 列表（两侧都有内容时才加分隔块）
+          generated_block = list(tool_generated)
+          if tool_generated and app_generated:
+              generated_block.extend(separator_lines)
+          generated_block.extend(app_generated)
+
+          # 匹配现有 index.html 中需要被替换的行
           tool_pattern = re.compile(r'^\s*<li><a href="\./Tool/[^"]*">.*</a></li>\s*$')
+          app_pattern = re.compile(r'^\s*<li><a href="\./App/[^"]*">.*</a></li>\s*$')
+
+          # 旧分隔块三行的归一化字符串，用于整体识别并跳过
+          sep_first = separator_lines[0].strip()
+          sep_second = separator_lines[1].strip()
+          sep_third = separator_lines[2].strip()
 
           new_lines = []
           inserted = False
 
           if os.path.exists(index_file):
               with open(index_file, "r", encoding="utf-8") as f:
-                  for line in f:
-                      if tool_pattern.match(line):
-                          # 在第一处匹配位置插入新生成的 Tool 列表，并跳过所有旧 Tool 行
-                          if not inserted:
-                              new_lines.extend(generated)
-                              inserted = True
-                          continue
-                      # 非 Tool 行原样保留（包括 http 链接、其他 HTML 内容等）
-                      new_lines.append(line.rstrip("\n"))
+                  orig_lines = f.readlines()
 
-          # 若原文件不存在或没有任何 Tool 行，则把列表追加到末尾
+              i = 0
+              while i < len(orig_lines):
+                  raw = orig_lines[i]
+                  stripped = raw.rstrip("\n")
+
+                  # 跳过旧的 Tool/App 分隔块（三行）
+                  if (stripped.strip() == sep_first
+                          and i + 2 < len(orig_lines)
+                          and orig_lines[i + 1].rstrip("\n").strip() == sep_second
+                          and orig_lines[i + 2].rstrip("\n").strip() == sep_third):
+                      if not inserted:
+                          new_lines.extend(generated_block)
+                          inserted = True
+                      i += 3
+                      continue
+
+                  # 跳过旧的 Tool/App 列表项
+                  if tool_pattern.match(raw) or app_pattern.match(raw):
+                      if not inserted:
+                          new_lines.extend(generated_block)
+                          inserted = True
+                      i += 1
+                      continue
+
+                  # 非 Tool/App 行原样保留（包括 http 链接、其他 HTML 内容等）
+                  new_lines.append(stripped)
+                  i += 1
+
+          # 若原文件不存在或没有任何 Tool/App 行，则把生成的列表追加到末尾
           if not inserted:
-              new_lines.extend(generated)
+              new_lines.extend(generated_block)
 
           with open(index_file, "w", encoding="utf-8") as f:
               f.write("\n".join(new_lines))
               if new_lines:
                   f.write("\n")
 
-          print(f"Replaced Tool list with {len(generated)} entries in {index_file}")
+          print(
+              f"Replaced Tool/App list in {index_file} with "
+              f"{len(tool_generated)} Tool and {len(app_generated)} App entries"
+          )
           PYEOF
 
       - name: Commit and push
