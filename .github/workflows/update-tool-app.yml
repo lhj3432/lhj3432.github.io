@@ -62,11 +62,30 @@ jobs:
               for name in app_files
           ]
 
-          # Tool 与 App 之间用 --- 分隔
-          lines = preserved + tool_lines
-          if tool_lines and app_lines:
-              lines.append("---")
-          lines.extend(app_lines)
+          has_tool = bool(tool_lines)
+          has_app = bool(app_lines)
+
+          # Tool 前、Tool/App 之间、App 后分别用 --- 分隔；空列表侧不加多余分隔
+          body = []
+          if has_tool or has_app:
+              body.append("---")
+              body.append("")
+          if has_tool:
+              body.extend(tool_lines)
+          if has_tool and has_app:
+              body.append("")
+              body.append("---")
+              body.append("")
+          if has_app:
+              body.extend(app_lines)
+          if has_tool or has_app:
+              body.append("")
+              body.append("---")
+
+          lines = list(preserved)
+          if lines:
+              lines.append("")  # 标题与正文之间留空行
+          lines.extend(body)
 
           with open(readme, "w", encoding="utf-8") as f:
               f.write("\n".join(lines))
@@ -115,18 +134,27 @@ jobs:
               for name in app_files
           ]
 
-          # Tool 与 App 之间的分隔块
+          # Tool 前、Tool/App 之间、App 后分别用红色 <hr> 三行块分隔
           separator_lines = [
               '<!-- ↓红色-粗0.3-宽为margin的80%↓ -->',
               '<hr style="border: none; height: 0.3px; background-color: red; width: 80%; margin: 2px auto;">',
               '            <!-- ↑横线↑margin:上下行间距↑ -->',
           ]
 
-          # 组合成完整块：Tool 列表 + 分隔块 + App 列表（两侧都有内容时才加分隔块）
-          generated_block = list(tool_generated)
-          if tool_generated and app_generated:
+          has_tool = bool(tool_generated)
+          has_app = bool(app_generated)
+
+          generated_block = []
+          if has_tool or has_app:
               generated_block.extend(separator_lines)
-          generated_block.extend(app_generated)
+          if has_tool:
+              generated_block.extend(tool_generated)
+          if has_tool and has_app:
+              generated_block.extend(separator_lines)
+          if has_app:
+              generated_block.extend(app_generated)
+          if has_tool or has_app:
+              generated_block.extend(separator_lines)
 
           # 匹配现有 index.html 中需要被替换的行
           tool_pattern = re.compile(r'^\s*<li><a href="\./Tool/[^"]*">.*</a></li>\s*$')
@@ -149,11 +177,14 @@ jobs:
                   raw = orig_lines[i]
                   stripped = raw.rstrip("\n")
 
-                  # 跳过旧的 Tool/App 分隔块（三行）
-                  if (stripped.strip() == sep_first
-                          and i + 2 < len(orig_lines)
-                          and orig_lines[i + 1].rstrip("\n").strip() == sep_second
-                          and orig_lines[i + 2].rstrip("\n").strip() == sep_third):
+                  # 跳过旧的 Tool/App 分隔块（连续三行）
+                  is_sep = (
+                      stripped.strip() == sep_first
+                      and i + 2 < len(orig_lines)
+                      and orig_lines[i + 1].rstrip("\n").strip() == sep_second
+                      and orig_lines[i + 2].rstrip("\n").strip() == sep_third
+                  )
+                  if is_sep:
                       if not inserted:
                           new_lines.extend(generated_block)
                           inserted = True
@@ -168,7 +199,7 @@ jobs:
                       i += 1
                       continue
 
-                  # 非 Tool/App 行原样保留（包括 http 链接、其他 HTML 内容等）
+                  # 非 Tool/App 行原样保留
                   new_lines.append(stripped)
                   i += 1
 
