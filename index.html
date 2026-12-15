@@ -38,7 +38,6 @@
             --btn-bg: rgba(255, 255, 255, .82);
             --btn-border: #e2e7f0;
             --btn-shadow: rgba(16, 24, 40, .12);
-            --topbar: linear-gradient(90deg, #3b6cf6, #6366f1 40%, #22d3ee 75%, #10b981);
         }
 
         [data-theme="dark"] {
@@ -76,25 +75,16 @@
 overflow-x: hidden;
         }
 
+        /* 静态径向渐变光晕：去掉 filter: blur，避免每帧高斯模糊合成，大幅降低合成开销 */
         body::before, body::after {
             content: "";
             position: fixed;
             z-index: 0;
             pointer-events: none;
             border-radius: 50%;
-            filter: blur(90px);
         }
-        body::before { width: 540px; height: 540px; top: -300px; left: -170px; background: var(--glow1); }
-        body::after  { width: 480px; height: 480px; top: -210px; right: -180px; background: var(--glow2); }
-
-        .topbar {
-            position: fixed;
-            top: 0; left: 0; right: 0;
-            height: 3px;
-            z-index: 10000;
-            background: var(--topbar);
-            opacity: .9;
-        }
+        body::before { width: 540px; height: 540px; top: -300px; left: -170px; background: radial-gradient(circle at 50% 50%, var(--glow1) 0%, transparent 70%); }
+        body::after  { width: 480px; height: 480px; top: -210px; right: -180px; background: radial-gradient(circle at 50% 50%, var(--glow2) 0%, transparent 70%); }
 
         .wrap {
             position: relative;
@@ -110,7 +100,7 @@ overflow-x: hidden;
             justify-content: space-between;
             gap: 24px;
 padding: 62px 0 30px;
-            animation: rise .6s both;
+            animation: rise .4s both;
         }
         .hero-main { display: flex; align-items: center; gap: 16px; min-width: 0; }
 
@@ -215,7 +205,7 @@ from { transform: rotate(0deg); }
         .stat-label { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
         .stat-label b { display: block; color: var(--text); font-weight: 600; font-size: 13px; }
 /* ===== 搜索 ===== */
-        .toolbar { margin-bottom: 18px; animation: rise .6s .08s both; }
+        .toolbar { margin-bottom: 18px; animation: rise .4s .03s both; }
 
         .search {
             position: relative;
@@ -306,8 +296,9 @@ border: 0;
         .grid > li {
             counter-increment: tool;
             min-width: 0;
-            animation: rise .5s both;
-animation-delay: calc(var(--i, 0) * 32ms + .14s);
+            animation: rise .35s both;
+            /* 缩短时长与阶梯延迟：最后一项从约 1s 降到约 0.6s，尽快呈现内容、改善 LCP */
+            animation-delay: calc(var(--i, 0) * 8ms + .02s);
         }
         /* 过滤时保留计数盒子（不可见、不占位），使序号始终对应列表原始位置 */
         .grid > li.is-hidden {
@@ -419,7 +410,7 @@ flex: 0 0 20px;
             font-size: 12px;
             color: var(--muted);
             opacity: .85;
-            animation: rise .6s .3s both;
+            animation: rise .4s .1s both;
         }
         footer.footer .sep { opacity: .6; }
 
@@ -485,8 +476,6 @@ height: 42px;
     </style></noscript>
 </head>
 <body>
-    <div class="topbar"></div>
-
     <button id="themeToggle" class="theme-toggle" type="button"
             aria-label="切换日/夜主题" title="切换日/夜主题">
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -607,33 +596,32 @@ height: 42px;
 
             /* ===== 把「一行 li」增强成卡片：仅补箭头，序号交给 CSS 计数器 ===== */
             var grid = document.getElementById('grid');
-            var items = Array.prototype.slice.call(grid.querySelectorAll('li'));
+            var cards = Array.prototype.slice.call(grid.querySelectorAll('li'));
+            /* 预缓存小写名称与卡片引用：搜索时无需反复读写 DOM 属性，避免强制同步布局 */
+            var names = new Array(cards.length);
 
-            items.forEach(function (li, index) {
-                var a = li.querySelector('a');
-                if (!a) return;
+            for (var i = 0; i < cards.length; i++) {
+                var li = cards[i];
+                var a = li.firstElementChild;
+                if (!a || a.tagName !== 'A') continue;
 
                 var name = (a.textContent || '').trim();
+                names[i] = name.toLowerCase();
                 li.className = 'tool-card';
-                li.setAttribute('data-name', name);
-                li.style.setProperty('--i', index);
-
-                a.setAttribute('target', '_blank');
-                a.setAttribute('rel', 'noopener');
-                a.textContent = '';
+                li.style.setProperty('--i', i);
+                a.target = '_blank';
+                a.rel = 'noopener';
 
                 var nameEl = document.createElement('span');
                 nameEl.className = 'name';
                 nameEl.textContent = name;
-var go = document.createElement('span');
+                var go = document.createElement('span');
                 go.className = 'go';
                 go.setAttribute('aria-hidden', 'true');
+                /* replaceChildren 一次替换子节点，比 textContent='' + 两次 append 少一次重排 */
+                a.replaceChildren(nameEl, go);
+            }
 
-                a.appendChild(nameEl);
-                a.appendChild(go);
-            });
-
-            var cards = Array.prototype.slice.call(grid.querySelectorAll('.tool-card'));
             document.getElementById('statNum').textContent = cards.length;
             document.getElementById('total').textContent = cards.length;
             document.getElementById('shown').textContent = cards.length;
@@ -736,11 +724,11 @@ u.searchParams.set('_r', Date.now());
 
             function apply() {
                 var n = 0;
-                cards.forEach(function (card) {
-                    var ok = !q || (card.getAttribute('data-name') || '').toLowerCase().indexOf(q) > -1;
-                    card.classList.toggle('is-hidden', !ok);
+                for (var i = 0; i < cards.length; i++) {
+                    var ok = !q || (names[i] || '').indexOf(q) > -1;
+                    cards[i].classList.toggle('is-hidden', !ok);
                     if (ok) n++;
-                });
+                }
                 shown.textContent = n;
                 empty.hidden = n > 0;
                 clear.hidden = !q;
