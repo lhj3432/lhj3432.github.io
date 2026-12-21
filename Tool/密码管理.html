@@ -176,7 +176,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hira
 .action-card.danger b{color:var(--danger)}
 .code-box{width:100%;min-height:86px;font-family:var(--mono);font-size:13px;background:var(--field);border:1px solid var(--line);border-radius:11px;padding:11px;color:var(--text);resize:vertical;outline:0}
 .qrbox{display:grid;place-items:center;padding:14px;border-radius:14px;background:#fff;width:228px;height:228px;margin:0 auto 12px;box-shadow:0 2px 12px rgba(20,30,60,.12)}
-.qrbox svg{width:100%!important;height:100%!important;display:block}
+.qrbox svg{display:block;max-width:100%;max-height:100%}
+.qr-fail{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
 .qr-meta{text-align:center;font-size:12px;color:var(--muted);line-height:1.8}
 .qr-meta b{display:block;color:var(--text);font-size:13px;margin-bottom:2px}
 /* ---------- 锁定页 ---------- */
@@ -302,28 +303,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hira
 <div class="toast" id="toast"></div>
 <input type="file" id="fileInput" accept=".json,.txt,application/json,text/plain" hidden>
 
-<!-- 二维码生成组件 · qrcode-generator v1.4.4 · MIT · Copyright (c) 2009 Kazuhiko Arase
-     内嵌于此文件，完全离线，不发任何网络请求 -->
-<script>
-/**
- * Minified by jsDelivr using Terser v5.37.0.
- * Original file: /npm/qrcode-generator@1.4.4/qrcode.js
- *
- * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
- */
-var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var
-e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=functio
-n(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount()
-;i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return
-r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad mask
-Pattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=
-0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107
-],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){
-var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},write
-Bytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function
-(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
-</script>
-
 <script>
 (() => {
 'use strict';
@@ -335,7 +314,6 @@ const ITER = 200000, B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 const ALGOS = ['SHA1', 'SHA256', 'SHA512'];
 const HASH = { SHA1: 'SHA-1', SHA256: 'SHA-256', SHA512: 'SHA-512' };
 const enc = new TextEncoder(), dec = new TextDecoder();
-
 /* ========== 工具 ========== */
 const $ = id => document.getElementById(id);
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -371,7 +349,7 @@ function toast(msg){
 function flash(btn, text){
   if (!btn) return;
   const old = btn.textContent;
-btn.textContent = text;
+  btn.textContent = text;
   btn.classList.add('ok');
   setTimeout(() => { btn.textContent = old; btn.classList.remove('ok'); }, 1200);
 }
@@ -385,7 +363,7 @@ function legacyCopy(text){
   document.body.appendChild(ta);
   ta.select();
   ta.setSelectionRange(0, ta.value.length);
-  let ok = false;
+let ok = false;
   try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
   ta.remove();
   return ok;
@@ -401,7 +379,7 @@ async function doCopy(text, label, btn){
   if (!text) return toast('没有可复制的内容');
   if (await copyText(text)){ toast(label + '已复制到剪贴板'); flash(btn, '✓ 已复制'); return; }
   openModal(
-sheetHead(`请手动复制${esc(label)}`) +
+    sheetHead(`请手动复制${esc(label)}`) +
     `<p class="hint">当前环境限制了自动复制，内容已选中，按 <b>Ctrl / ⌘ + C</b> 即可复制。</p>
      <textarea class="code-box" id="manualBox" readonly>${esc(text)}</textarea>
      <div class="sheet-foot"><span class="grow"></span><button class="btn primary" data-close>完成</button></div>`,
@@ -429,7 +407,7 @@ function openModal(html, mount, wide){
   document.body.appendChild(wrap);
   overlays.push(wrap);
   document.body.style.overflow = 'hidden';
-  wrap.addEventListener('click', e => {
+wrap.addEventListener('click', e => {
     if (e.target === wrap || e.target.closest('[data-close]')) closeModal(wrap);
   });
   if (mount) mount(wrap);
@@ -443,7 +421,7 @@ function closeModal(wrap){
   const i = overlays.indexOf(wrap);
   if (i > -1) overlays.splice(i, 1);
   wrap.remove();
-if (!overlays.length && !drawerOpen()) document.body.style.overflow = '';
+  if (!overlays.length && !drawerOpen()) document.body.style.overflow = '';
 }
 const closeAllModals = () => overlays.slice().forEach(closeModal);
 
@@ -454,7 +432,7 @@ function askModal(html, mount){
     const finish = v => { if (done) return; done = true; closeModal(wrap); resolve(v); };
     const wrap = openModal(html, root => {
       root.addEventListener('click', e => { if (e.target.closest('[data-close]')) finish(null); });
-      mount(root, finish);
+mount(root, finish);
     });
   });
 }
@@ -468,7 +446,7 @@ function askConfirm({ title = '确认操作', message = '', ok = '确定', dange
       '<button class="btn ghost" id="cfCancel">取消</button>'),
     (root, finish) => {
       root.querySelector('#cfCancel').onclick = () => finish(false);
-const okBtn = root.querySelector('#cfOk');
+      const okBtn = root.querySelector('#cfOk');
       okBtn.onclick = () => finish(true);
       setTimeout(() => { try { okBtn.focus(); } catch (e) {} }, 80);
     }
@@ -481,7 +459,7 @@ function askPassword(title, desc){
     field('密码', '<input type="password" id="askPw" autocomplete="off">') +
     '<p class="err" id="askErr"></p>' + sheetFoot('确定', 'askOk'),
     (root, finish) => {
-      const input = root.querySelector('#askPw'), ok = root.querySelector('#askOk');
+const input = root.querySelector('#askPw'), ok = root.querySelector('#askOk');
       ok.onclick = () => {
         if (!input.value){ root.querySelector('#askErr').textContent = '请输入密码'; return; }
         finish(input.value);
@@ -497,7 +475,7 @@ const b64 = {
     const a = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
     let s = '';
     for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000));
-return btoa(s);
+    return btoa(s);
   },
   dec(str){
     const bin = atob(str), a = new Uint8Array(bin.length);
@@ -509,7 +487,7 @@ return btoa(s);
 async function deriveKey(password, salt, iter = ITER){
   const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' },
-    base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
 
 async function encryptJSON(obj, password){
@@ -525,7 +503,7 @@ async function encryptJSON(obj, password){
 }
 
 async function decryptJSON(box, password){
-if (!box || box.enc !== 'AES-GCM') throw new Error('不是加密数据');
+  if (!box || box.enc !== 'AES-GCM') throw new Error('不是加密数据');
   try {
     const key = await deriveKey(password, b64.dec(box.kdf.salt), box.kdf.iter || ITER);
     const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64.dec(box.iv) }, key, b64.dec(box.ct));
@@ -552,7 +530,7 @@ async function persist(){
       }));
     } else {
       localStorage.setItem(STORE_KEY, JSON.stringify({ v: 2, enc: 'none', data: vault }));
-}
+    }
     return true;
   } catch (e) {
     toast('本地存储不可用，数据可能无法保存');
@@ -568,7 +546,7 @@ function normalizeAccount(raw = {}){
   return {
     id: raw.id ? String(raw.id) : uid(),
     name: str(raw.name || raw.title || raw.site || '未命名账号', 80),
-    category: str(raw.category || raw.group, 30),
+category: str(raw.category || raw.group, 30),
     account: str(raw.account || raw.username || raw.user, 200),
     password: String(raw.password || raw.pwd || '').slice(0, 500),
     url: str(raw.url || raw.website, 300),
@@ -587,14 +565,14 @@ function normalizeToken(raw = {}){
   const now = Date.now();
   return {
     id: raw.id ? String(raw.id) : uid(),
-issuer: str(raw.issuer || raw.name, 80) || '未命名',
+    issuer: str(raw.issuer || raw.name, 80) || '未命名',
     account: str(raw.account, 200),
     secret: String(raw.secret || '').replace(/[\s-]/g, '').toUpperCase(),
     algorithm: normAlgo(raw.algorithm),
     digits: +raw.digits === 8 ? 8 : 6,
     period: Math.max(5, Math.min(300, parseInt(raw.period, 10) || 30)),
     createdAt: Number(raw.createdAt) || now,
-    updatedAt: Number(raw.updatedAt) || now
+updatedAt: Number(raw.updatedAt) || now
   };
 }
 
@@ -617,7 +595,7 @@ function base32Decode(input){
 
 function hmacKey(t){
   const ck = t.algorithm + '|' + t.secret;
-if (keyCache[ck]) return Promise.resolve(keyCache[ck]);
+  if (keyCache[ck]) return Promise.resolve(keyCache[ck]);
   let raw;
   try { raw = base32Decode(t.secret); } catch (e) { return Promise.reject(e); }
   return crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: HASH[t.algorithm] }, false, ['sign'])
@@ -625,7 +603,7 @@ if (keyCache[ck]) return Promise.resolve(keyCache[ck]);
 }
 
 async function totp(t, now = Date.now()){
-  const period = t.period || 30, digits = t.digits || 6;
+const period = t.period || 30, digits = t.digits || 6;
   const counter = Math.floor(now / 1000 / period);
   const key = await hmacKey(t);
   const buf = new ArrayBuffer(8), dv = new DataView(buf);
@@ -639,7 +617,7 @@ async function totp(t, now = Date.now()){
 }
 
 const groupCode = code => code.length === 6 ? `${code.slice(0, 3)} ${code.slice(3)}`
-: code.length === 8 ? `${code.slice(0, 4)} ${code.slice(4)}` : code;
+  : code.length === 8 ? `${code.slice(0, 4)} ${code.slice(4)}` : code;
 
 function parseOtpauth(uri){
   const m = /^otpauth:\/\/totp\/([^?]*)(?:\?(.*))?$/i.exec(String(uri || '').trim());
@@ -647,7 +625,7 @@ function parseOtpauth(uri){
   let label = m[1] || '';
   try { label = decodeURIComponent(label); } catch (e) {}
   const q = new URLSearchParams(m[2] || '');
-  const secret = (q.get('secret') || '').replace(/[\s-]/g, '').toUpperCase();
+const secret = (q.get('secret') || '').replace(/[\s-]/g, '').toUpperCase();
   if (!secret) return null;
   let issuer = q.get('issuer') || '', account = label;
   if (label.includes(':')){
@@ -665,7 +643,7 @@ function parseOtpauth(uri){
 const otpauthDisplay = t => `otpauth://totp/${t.issuer || 'token'}${t.account ? ':' + t.account : ''}`;
 
 function toOtpauth(t){
-const label = encodeURIComponent((t.issuer || 'token') + (t.account ? ':' + t.account : ''));
+  const label = encodeURIComponent((t.issuer || 'token') + (t.account ? ':' + t.account : ''));
   const q = new URLSearchParams({
     secret: t.secret, issuer: t.issuer || '',
     algorithm: t.algorithm, digits: String(t.digits), period: String(t.period)
@@ -686,13 +664,13 @@ const avatar = name => `<span class="avatar" style="--h:${hue(name || 'x')}">${e
 
 const accountRow = it => `<button class="row" data-open="account" data-id="${esc(it.id)}">
   ${avatar(it.name)}
-<span class="row-main"><span class="row-name">${esc(it.name)}</span>${it.category ? `<span class="badge">${esc(it.category)}</span>` : ''}</span>
+  <span class="row-main"><span class="row-name">${esc(it.name)}</span>${it.category ? `<span class="badge">${esc(it.category)}</span>` : ''}</span>
   <span class="chev">›</span></button>`;
 
 const tokenRow = t => `<button class="row tok" data-open="token" data-id="${esc(t.id)}">
   ${avatar(t.issuer)}
   <span class="row-col"><span class="row-name">${esc(t.issuer)}</span><span class="row-sub">${esc(t.account || '——')}</span></span>
-  <span class="tok-code" data-copy="${esc(t.id)}" title="点击复制口令">
+<span class="tok-code" data-copy="${esc(t.id)}" title="点击复制口令">
     <span class="code-num">${t.digits === 8 ? '········' : '······'}</span>
     <span class="tok-bar"><i></i></span>
   </span>
@@ -705,7 +683,7 @@ const filteredAccounts = () => {
   return q ? arr.filter(it => [it.name, it.account, it.category, it.note, it.url].join(' ').toLowerCase().includes(q)) : arr;
 };
 const filteredTokens = () => {
-const q = query();
+  const q = query();
   const arr = [...vault.tokens].sort((a, b) => String(a.issuer).localeCompare(String(b.issuer), 'zh-Hans-CN'));
   return q ? arr.filter(t => [t.issuer, t.account].join(' ').toLowerCase().includes(q)) : arr;
 };
@@ -715,7 +693,7 @@ function renderList(kind){
   const all = isAcc ? vault.accounts : vault.tokens;
   const box = $(isAcc ? 'listAcc' : 'listTok');
   const empty = $(isAcc ? 'emptyAcc' : 'emptyTok');
-  const tips = $(isAcc ? 'tipsAcc' : 'tipsTok');
+const tips = $(isAcc ? 'tipsAcc' : 'tipsTok');
   if (!isAcc) tokRows.clear();
 
   empty.hidden = !!all.length;
@@ -732,7 +710,7 @@ function renderList(kind){
 
   if (!isAcc){
     box.querySelectorAll('.row').forEach(row => {
-tokRows.set(row.dataset.id, {
+      tokRows.set(row.dataset.id, {
         row, cell: row.querySelector('.tok-code'),
         bar: row.querySelector('.tok-bar i'), counter: -1
       });
@@ -749,7 +727,6 @@ function renderStats(){
 }
 
 function renderAll(){ renderStats(); renderList('account'); renderList('token'); }
-
 /* ========== 动态码刷新 ========== */
 let ticking = false;
 
@@ -767,7 +744,7 @@ async function tick(){
     const r = tokRows.get(t.id);
     if (!r) continue;
     r.bar.style.width = (frac * 100).toFixed(1) + '%';
-const cls = leftClass(left, period);
+    const cls = leftClass(left, period);
     r.row.classList.toggle('low', cls === 'low');
     r.row.classList.toggle('crit', cls === 'crit');
     if (counter !== r.counter){
@@ -777,8 +754,7 @@ const cls = leftClass(left, period);
     }
   }
   if (drawerToken) jobs.push(paintDrawerCode(drawerToken, now));
-
-  try { await Promise.all(jobs); } finally { ticking = false; }
+try { await Promise.all(jobs); } finally { ticking = false; }
 }
 
 async function paintDrawerCode(t, now){
@@ -794,7 +770,7 @@ async function paintDrawerCode(t, now){
   panel.classList.toggle('crit', cls === 'crit');
 
   if (codeEl.dataset.counter === String(counter)) return;
-codeEl.dataset.counter = String(counter);
+  codeEl.dataset.counter = String(counter);
   try {
     codeEl.textContent = groupCode(await totp(t, now));
   } catch (e) {
@@ -809,7 +785,7 @@ codeEl.dataset.counter = String(counter);
 /* ========== 详情面板 ========== */
 const drawerHead = (name, sub, badge) => `<div class="drawer-head">
   <div class="avatar" style="--h:${hue(name || 'x')}">${esc(initial(name))}</div>
-  <div class="titles"><h2>${esc(name)}</h2>${badge ? `<span class="badge">${esc(badge)}</span>` : ''}${sub ? `<p class="sub">${esc(sub)}</p>` : ''}</div>
+<div class="titles"><h2>${esc(name)}</h2>${badge ? `<span class="badge">${esc(badge)}</span>` : ''}${sub ? `<p class="sub">${esc(sub)}</p>` : ''}</div>
   <button class="x" data-act="close" title="关闭">×</button></div>`;
 
 function accountDrawerHTML(it){
@@ -818,10 +794,10 @@ function accountDrawerHTML(it){
     `<div class="drawer-body">
       ${detail('账号', `<div class="detail-value${it.account ? '' : ' empty-v'}">${it.account ? esc(it.account) : '（未填写）'}</div>` +
         (it.account ? mini('copy-account', '复制') : ''))}
-${detail('密码', `<div class="detail-value${it.password ? (shown ? '' : ' mask') : ' empty-v'}">${it.password ? (shown ? esc(it.password) : '••••••••') : '（未设置）'}</div>` +
+      ${detail('密码', `<div class="detail-value${it.password ? (shown ? '' : ' mask') : ' empty-v'}">${it.password ? (shown ? esc(it.password) : '••••••••') : '（未设置）'}</div>` +
         (it.password ? mini('toggle', shown ? '隐藏' : '显示') + mini('copy-password', '复制', true) : ''))}
       ${it.url ? detail('网址', `<a class="url-link" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">${esc(it.url)}</a>` + mini('copy-url', '复制')) : ''}
-      ${it.note ? detail('备注', `<div class="detail-value plain">${esc(it.note)}</div>`, true) : ''}
+${it.note ? detail('备注', `<div class="detail-value plain">${esc(it.note)}</div>`, true) : ''}
       <div class="meta">创建于 ${fmtDate(it.createdAt)}<br>更新于 ${fmtDate(it.updatedAt)}</div>
     </div>
     <div class="drawer-foot">
@@ -830,7 +806,7 @@ ${detail('密码', `<div class="detail-value${it.password ? (shown ? '' : ' mask
       <span class="grow"></span>
       ${it.account ? '<button class="btn ghost" data-act="copy-account">复制账号</button>' : ''}
       ${it.password ? '<button class="btn primary" data-act="copy-password">复制密码</button>' : ''}
-</div>`;
+    </div>`;
 }
 
 function tokenDrawerHTML(t){
@@ -842,7 +818,7 @@ function tokenDrawerHTML(t){
         <div class="code-meta">
           <span class="code-bar"><i id="dBar"></i></span>
           <span class="code-left" id="dLeft">${t.period || 30} 秒</span>
-        </div>
+</div>
         <button class="btn primary block" data-act="copy-code">复制口令</button>
       </div>
       ${detail('密钥（Base32）', `<div class="detail-value${shown ? '' : ' mask'}" id="dSecret">${shown ? esc(t.secret) : '••••••••••••••••'}</div>` +
@@ -850,7 +826,7 @@ function tokenDrawerHTML(t){
       ${detail('otpauth 链接', `<div class="detail-value uri" title="${esc(toOtpauth(t))}">${esc(otpauthDisplay(t))}</div>` +
         mini('copy-uri', '复制') + mini('qr', '二维码'))}
       <div class="meta">${esc(t.algorithm)} · ${t.digits} 位 · ${t.period} 秒<br>创建于 ${fmtDate(t.createdAt)}<br>更新于 ${fmtDate(t.updatedAt)}</div>
-</div>
+    </div>
     <div class="drawer-foot tok-foot">
       <button class="btn ghost" data-act="edit">编辑</button>
       <button class="btn danger-ghost" data-act="delete">删除</button>
@@ -863,7 +839,7 @@ function openDrawer(type, id){
   const it = type === 'account' ? findAccount(id) : findToken(id);
   if (!it) return;
   state.drawerType = type;
-  state.drawerId = id;
+state.drawerId = id;
 
   const dr = $('drawer');
   dr.innerHTML = type === 'account' ? accountDrawerHTML(it) : tokenDrawerHTML(it);
@@ -893,7 +869,7 @@ function closeDrawer(){
   clearTimeout(drawerTimer);
   drawerTimer = setTimeout(() => {
     if (dr.classList.contains('open')) return;
-    dr.hidden = true;
+dr.hidden = true;
     $('backdrop').hidden = true;
     dr.innerHTML = '';
   }, 280);
@@ -917,14 +893,14 @@ $('drawer').addEventListener('click', e => {
   };
   const actions = {
     edit: () => { closeDrawer(); setTimeout(() => openEdit(type, it), 60); },
-delete: () => removeItem(type, it),
+    delete: () => removeItem(type, it),
     toggle: toggleReveal,
     'toggle-secret': toggleReveal,
     'copy-account': () => doCopy(it.account, '账号', btn),
     'copy-password': () => doCopy(it.password, '密码', btn),
     'copy-url': () => doCopy(it.url, '网址', btn),
     'copy-code': () => copyTokenCode(it, btn),
-    'copy-secret': () => doCopy(it.secret, '密钥', btn),
+'copy-secret': () => doCopy(it.secret, '密钥', btn),
     'copy-uri': () => doCopy(toOtpauth(it), '链接', btn),
     qr: () => showQr(it)
   };
@@ -953,7 +929,7 @@ async function removeItem(type, it){
   const ok = await askConfirm({
     title: isAcc ? '删除这个账号？' : '删除这个令牌？',
     message: `即将删除 <b style="color:var(--text)">${esc(name)}</b>${it.account ? `（${esc(it.account)}）` : ''}，删除后无法恢复（可用备份文件找回）。`,
-    ok: '删除'
+ok: '删除'
   });
   if (!ok) return;
   if (isAcc) vault.accounts = vault.accounts.filter(x => x.id !== it.id);
@@ -980,12 +956,12 @@ function openEditAccount(d){
   const CATS = ['社交', '邮箱', '工作', '购物', '银行', '娱乐', '工具', '服务器'];
   openModal(
     sheetHead(editingId ? '编辑账号' : '新增账号') +
-`<form id="formAcc" autocomplete="off">
+    `<form id="formAcc" autocomplete="off">
       ${field('名称 <span style="color:var(--danger)">*</span>',
         `<input type="text" name="name" required maxlength="80" placeholder="如：微信 / 公司邮箱 / 淘宝" value="${esc(d.name)}">`)}
       ${field('分类',
         `<input type="text" name="category" list="catList" maxlength="30" placeholder="选填，如：社交 / 工作" value="${esc(d.category)}">
-         <datalist id="catList">${CATS.map(c => `<option value="${c}">`).join('')}</datalist>`)}
+<datalist id="catList">${CATS.map(c => `<option value="${c}">`).join('')}</datalist>`)}
       ${field('账号', `<input type="text" name="account" maxlength="200" placeholder="手机号 / 邮箱 / 用户名" value="${esc(d.account)}">`)}
       ${field('密码',
         `<div class="pwd-row">
@@ -994,11 +970,11 @@ function openEditAccount(d){
           <button type="button" class="mini accent" id="btnGen">生成</button>
         </div>`)}
       ${field('网址', `<input type="text" name="url" maxlength="300" placeholder="选填，如 https://xxx.com" value="${esc(d.url)}">`)}
-${field('备注', `<textarea name="note" rows="2" maxlength="1000" placeholder="选填，如密保问题、绑定的手机号">${esc(d.note)}</textarea>`)}
+      ${field('备注', `<textarea name="note" rows="2" maxlength="1000" placeholder="选填，如密保问题、绑定的手机号">${esc(d.note)}</textarea>`)}
       <div class="sheet-foot"><span class="grow"></span>
         <button type="button" class="btn ghost" data-close>取消</button>
         <button type="submit" class="btn primary">保存</button></div>
-     </form>`,
+</form>`,
     root => {
       const form = root.querySelector('#formAcc');
       const pwd = root.querySelector('#pwdInput');
@@ -1020,7 +996,7 @@ ${field('备注', `<textarea name="note" rows="2" maxlength="1000" placeholder="
         e.preventDefault();
         const fd = new FormData(form);
         const data = normalizeAccount({
-name: fd.get('name'), category: fd.get('category'), account: fd.get('account'),
+          name: fd.get('name'), category: fd.get('category'), account: fd.get('account'),
           password: fd.get('password'), url: fd.get('url'), note: fd.get('note')
         });
         if (!data.name){ toast('请填写名称'); return; }
@@ -1028,7 +1004,7 @@ name: fd.get('name'), category: fd.get('category'), account: fd.get('account'),
         if (editingId){
           const cur = findAccount(editingId);
           if (cur) Object.assign(cur, data, { id: cur.id, createdAt: cur.createdAt, updatedAt: Date.now() });
-          persist(); closeModal(); renderAll(); openDrawer('account', editingId);
+persist(); closeModal(); renderAll(); openDrawer('account', editingId);
           toast('已保存修改');
         } else {
           vault.accounts.push(data);
@@ -1047,12 +1023,12 @@ function openEditToken(d){
       '<textarea id="fUri" rows="2" placeholder="otpauth://totp/GitHub:me@mail.com?secret=JBSWY3DPEHPK3PXP&issuer=GitHub"></textarea>') +
     `<div class="grid2">
       ${field('服务名称', `<input id="fIssuer" maxlength="80" placeholder="GitHub" value="${esc(d.issuer)}">`)}
-${field('账号', `<input id="fAccount" maxlength="200" placeholder="me@mail.com" value="${esc(d.account)}">`)}
+      ${field('账号', `<input id="fAccount" maxlength="200" placeholder="me@mail.com" value="${esc(d.account)}">`)}
      </div>` +
     field('密钥（Base32）',
       `<input id="fSecret" maxlength="200" placeholder="JBSWY 3DPE HPK3 PXP" autocomplete="off" spellcheck="false" value="${esc(d.secret)}">`) +
     `<div class="grid3">
-      ${field('算法', `<select id="fAlgo">${ALGOS.map(a => `<option value="${a}"${d.algorithm === a ? ' selected' : ''}>${a}</option>`).join('')}</select>`)}
+${field('算法', `<select id="fAlgo">${ALGOS.map(a => `<option value="${a}"${d.algorithm === a ? ' selected' : ''}>${a}</option>`).join('')}</select>`)}
       ${field('位数', `<select id="fDigits"><option value="6"${d.digits === 6 ? ' selected' : ''}>6 位</option><option value="8"${d.digits === 8 ? ' selected' : ''}>8 位</option></select>`)}
       ${field('周期（秒）', `<input id="fPeriod" type="number" min="5" max="300" value="${d.period || 30}">`)}
      </div>
@@ -1062,14 +1038,14 @@ ${field('账号', `<input id="fAccount" maxlength="200" placeholder="me@mail.com
       const val = id => root.querySelector('#' + id);
       val('fUri').oninput = () => {
         const txt = val('fUri').value.trim();
-if (!/^otpauth:\/\//i.test(txt)) return;
+        if (!/^otpauth:\/\//i.test(txt)) return;
         const p = parseOtpauth(txt.split(/\s+/)[0]);
         if (!p) return;
         val('fIssuer').value = p.issuer;
         val('fAccount').value = p.account;
         val('fSecret').value = p.secret;
         val('fAlgo').value = p.algorithm;
-        val('fDigits').value = String(p.digits);
+val('fDigits').value = String(p.digits);
         val('fPeriod').value = String(p.period);
         toast('已从链接解析');
       };
@@ -1089,13 +1065,13 @@ if (!/^otpauth:\/\//i.test(txt)) return;
         });
 
         if (editingId){
-const cur = findToken(editingId);
+          const cur = findToken(editingId);
           if (cur){
             delete keyCache[cur.algorithm + '|' + cur.secret];
             Object.assign(cur, data, { id: cur.id, createdAt: cur.createdAt, updatedAt: Date.now() });
           }
           persist(); closeModal(); renderAll(); openDrawer('token', editingId);
-          toast('已更新');
+toast('已更新');
         } else {
           vault.tokens.push(data);
           persist(); closeModal(); renderAll();
@@ -1117,12 +1093,234 @@ function genPassword(len = 16){
   };
   const out = sets.map(s => s.charAt(rnd(s.length)));
   while (out.length < len) out.push(all.charAt(rnd(all.length)));
-for (let i = out.length - 1; i > 0; i--){
+  for (let i = out.length - 1; i > 0; i--){
     const j = rnd(i + 1);
     [out[i], out[j]] = [out[j], out[i]];
   }
   return out.join('');
 }
+
+  /* ===== 二维码生成（字节模式 · M 级纠错 · 版本 1-10） ===== */
+  const qrMatrix = (() => {
+    const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+    for (let i = 0, x = 1; i < 255; i++, x <<= 1) {
+if (x & 0x100) x ^= 0x11d;
+      EXP[i] = x; LOG[x] = i;
+    }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+    const gf = (a, b) => (a && b ? EXP[LOG[a] + LOG[b]] : 0);
+
+    /* 版本: [每块纠错码字数, [[块数, 每块数据码字], …]] */
+    const SPEC = {
+      1: [10, [[1, 16]]], 2: [16, [[1, 28]]], 3: [26, [[1, 44]]], 4: [18, [[2, 32]]],
+      5: [24, [[2, 43]]], 6: [16, [[4, 27]]], 7: [18, [[4, 31]]],
+      8: [22, [[2, 38], [2, 39]]], 9: [22, [[3, 36], [2, 37]]], 10: [26, [[4, 43], [1, 44]]],
+    };
+    const ALIGN = { 1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34],
+      7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50] };
+
+    function rsGen(deg) {
+      const g = new Uint8Array(deg);
+      g[deg - 1] = 1;
+      for (let i = 0, root = 1; i < deg; i++) {
+        for (let j = 0; j < deg; j++) {
+          g[j] = gf(g[j], root);
+          if (j + 1 < deg) g[j] ^= g[j + 1];
+        }
+        root = gf(root, 2);
+      }
+      return g;
+    }
+    function rsRest(data, gen) {
+const r = new Uint8Array(gen.length);
+      for (const b of data) {
+        const f = b ^ r[0];
+        r.copyWithin(0, 1);
+        r[r.length - 1] = 0;
+        for (let i = 0; i < gen.length; i++) r[i] ^= gf(gen[i], f);
+      }
+      return r;
+    }
+
+    function penalty(m) {
+      const n = m.length, dark = c => c === 1;
+      let score = 0;
+      const line = get => {
+        let run = 1, s = 0;
+        for (let i = 1; i < n; i++) {
+          if (get(i) === get(i - 1)) run++;
+          else { if (run >= 5) s += 3 + run - 5; run = 1; }
+        }
+        if (run >= 5) s += 3 + run - 5;
+        const pat = [1, 0, 1, 1, 1, 0, 1];
+        for (let i = 0; i + 6 < n; i++) {
+          let hit = true;
+          for (let k = 0; k < 7 && hit; k++) if (get(i + k) !== pat[k]) hit = false;
+          if (hit) {
+            const before = [1, 2, 3, 4].every(k => i - k < 0 || get(i - k) === 0);
+            const after = [7, 8, 9, 10].every(k => i + k >= n || get(i + k) === 0);
+            if (before || after) s += 40;
+}
+        }
+        return s;
+      };
+      for (let y = 0; y < n; y++) score += line(x => m[y][x]);
+      for (let x = 0; x < n; x++) score += line(y => m[y][x]);
+      let dcount = 0;
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        if (dark(m[y][x])) dcount++;
+        if (x < n - 1 && y < n - 1 && m[y][x] === m[y][x + 1] && m[y][x] === m[y + 1][x] && m[y][x] === m[y + 1][x + 1]) score += 3;
+      }
+      const total = n * n;
+      score += Math.floor(Math.abs(dcount * 20 - total * 10) / total) * 10;
+      return score;
+    }
+
+    const MASK = [
+      (x, y) => (x + y) % 2 === 0,
+      (x, y) => y % 2 === 0,
+      (x, y) => x % 3 === 0,
+      (x, y) => (x + y) % 3 === 0,
+      (x, y) => ((y >> 1) + Math.floor(x / 3)) % 2 === 0,
+      (x, y) => ((x * y) % 2) + ((x * y) % 3) === 0,
+      (x, y) => (((x * y) % 2) + ((x * y) % 3)) % 2 === 0,
+      (x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 === 0,
+    ];
+
+    return function (text) {
+      const bytes = [...new TextEncoder().encode(text)];
+const countBits = v => (v < 10 ? 8 : 16);
+      let version = 1;
+      for (; version <= 10; version++) {
+        const cap = SPEC[version][1].reduce((s, b) => s + b[0] * b[1], 0);
+        if (4 + countBits(version) + bytes.length * 8 <= cap * 8) break;
+      }
+      if (version > 10) throw new Error('内容过长');
+      const [ecLen, groups] = SPEC[version];
+      const cap = groups.reduce((s, b) => s + b[0] * b[1], 0);
+
+      /* 比特流 → 数据码字 */
+      const bits = [];
+      const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+      put(4, 4); put(bytes.length, countBits(version));
+      bytes.forEach(b => put(b, 8));
+      put(0, Math.min(4, cap * 8 - bits.length));
+      while (bits.length % 8) bits.push(0);
+      const data = [];
+      for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+      for (let pad = 0xec; data.length < cap; pad ^= 0xfd) data.push(pad);
+
+      /* 分块纠错 + 交织 */
+      const gen = rsGen(ecLen), blocks = [];
+for (let p = 0, g = 0; g < groups.length; g++) {
+        for (let i = 0; i < groups[g][0]; i++) {
+          const chunk = data.slice(p, p + groups[g][1]);
+          p += groups[g][1];
+          blocks.push({ d: chunk, e: rsRest(chunk, gen) });
+        }
+      }
+      const codes = [];
+      const maxD = Math.max(...blocks.map(b => b.d.length));
+      for (let i = 0; i < maxD; i++) blocks.forEach(b => { if (i < b.d.length) codes.push(b.d[i]); });
+      for (let i = 0; i < ecLen; i++) blocks.forEach(b => codes.push(b.e[i]));
+
+      /* 功能图形 */
+      const size = version * 4 + 17;
+      const m = Array.from({ length: size }, () => new Array(size).fill(0));
+      const fixed = Array.from({ length: size }, () => new Array(size).fill(false));
+      const set = (x, y, d) => { m[y][x] = d ? 1 : 0; fixed[y][x] = true; };
+      const block = (cx, cy, r) => {
+        for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+          const x = cx + dx, y = cy + dy;
+          if (x < 0 || y < 0 || x >= size || y >= size) continue;
+const dist = Math.max(Math.abs(dx), Math.abs(dy));
+          set(x, y, dist !== 2 && dist !== 4);
+        }
+      };
+      block(3, 3, 4); block(size - 4, 3, 4); block(3, size - 4, 4);
+      for (let i = 8; i < size - 8; i++) {
+        if (!fixed[6][i]) set(i, 6, i % 2 === 0);
+        if (!fixed[i][6]) set(6, i, i % 2 === 0);
+      }
+      ALIGN[version].forEach(ay => ALIGN[version].forEach(ax => {
+        const corner = (ax === 6 && ay === 6) || (ax === size - 7 && ay === 6) || (ax === 6 && ay === size - 7);
+        if (corner) return;
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++)
+          set(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);   /* 中心像素 + 外框为深色 */
+      }));
+      for (let i = 0; i <= 8; i++) {
+        if (i !== 6) { if (!fixed[8][i]) set(i, 8, 0); if (!fixed[i][8]) set(8, i, 0); }
+      }
+      for (let i = 0; i < 8; i++) {
+        if (!fixed[8][size - 1 - i]) set(size - 1 - i, 8, 0);
+        if (!fixed[size - 1 - i][8]) set(8, size - 1 - i, 0);
+}
+      set(8, size - 8, 1);   /* 固定暗模块 */
+      if (version >= 7) {
+        let rem = version;
+        for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+        const vb = (version << 12) | rem;
+        for (let i = 0; i < 18; i++) {
+          const bit = (vb >>> i) & 1, a = size - 11 + (i % 3), b = Math.floor(i / 3);
+          set(a, b, bit); set(b, a, bit);
+        }
+      }
+
+      /* 数据填充（右下角折线） */
+      let idx = 0;
+      const total = codes.length * 8;
+      for (let right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (let vert = 0; vert < size; vert++) {
+          for (let j = 0; j < 2; j++) {
+            const x = right - j;
+            const up = ((right + 1) & 2) === 0;
+            const y = up ? size - 1 - vert : vert;
+            if (fixed[y][x] || idx >= total) continue;
+            m[y][x] = (codes[idx >> 3] >>> (7 - (idx & 7))) & 1;
+            idx++;
+          }
+        }
+      }
+
+      /* 选掩码 */
+      const writeFormat = (mm, mask) => {
+const d = mask;
+        let rem = d;
+        for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+        const f = ((d << 10) | rem) ^ 0x5412;
+        const bit = i => (f >>> i) & 1;
+        for (let i = 0; i <= 5; i++) mm[8][i] = bit(i);
+        mm[8][7] = bit(6); mm[8][8] = bit(7); mm[7][8] = bit(8);
+        for (let i = 9; i < 15; i++) mm[8][14 - i] = bit(i);
+        for (let i = 0; i < 8; i++) mm[8][size - 1 - i] = bit(i);
+        for (let i = 8; i < 15; i++) mm[size - 15 + i][8] = bit(i);
+        mm[size - 8][8] = 1;
+      };
+      let best = null, bestScore = Infinity;
+      for (let k = 0; k < 8; k++) {
+        const mm = m.map(r => r.slice());
+        for (let y = 0; y < size; y++) for (let x = 0; x < size; x++)
+          if (!fixed[y][x] && MASK[k](x, y)) mm[y][x] ^= 1;
+        writeFormat(mm, k);
+        const s = penalty(mm);
+        if (s < bestScore) { bestScore = s; best = mm; }
+      }
+      return { size, cells: best };
+    };
+  })();
+
+  const qrSvg = text => {
+const { size, cells } = qrMatrix(text);
+    let d = '';
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++)
+      if (cells[y][x]) d += 'M' + x + ' ' + y + 'h1v1h-1z';
+    const pad = 2, full = size + pad * 2, unit = Math.max(3, Math.floor(200 / full));
+    return `<svg viewBox="0 0 ${full} ${full}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"`
+      + ` width="${full * unit}" height="${full * unit}">`
+      + `<rect width="${full}" height="${full}" rx="1" fill="#fff"/>`
+      + `<path transform="translate(${pad} ${pad})" d="${d}" fill="#000"/></svg>`;
+  };
 
 /* ========== 二维码 ========== */
 function showQr(t){
@@ -1132,18 +1330,11 @@ function showQr(t){
      <div class="qr-meta"><b>${esc(t.issuer || '未命名')}</b>${t.account ? esc(t.account) + '<br>' : ''}
        <span style="font-family:var(--mono);font-size:11px;word-break:break-all">${esc(t.secret)}</span></div>
      <p class="hint" style="text-align:center;margin-top:12px">用手机上的验证器扫这张码即可导入。</p>
-     <div class="sheet-foot"><span class="grow"></span><button class="btn primary" data-close>完成</button></div>`,
+<div class="sheet-foot"><span class="grow"></span><button class="btn primary" data-close>完成</button></div>`,
     root => {
       const box = root.querySelector('#qrBox');
-      try {
-        if (typeof window.qrcode !== 'function') throw new Error('二维码组件未加载');
-        const qr = window.qrcode(0, 'M');
-        qr.addData(toOtpauth(t));
-        qr.make();
-        box.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true });
-} catch (e) {
-        box.innerHTML = `<span style="color:#666;font-size:12px;text-align:center">二维码生成失败<br>${esc(e.message)}</span>`;
-      }
+      try { box.innerHTML = qrSvg(toOtpauth(t)); }
+      catch (e) { box.innerHTML = `<span class="qr-fail">无法生成二维码<br>${esc(e.message)}</span>`; }
     }
   );
 }
@@ -1168,9 +1359,9 @@ function openSettings(){
       <h3>本地备份</h3>
       <div class="backup-grid">
         <button class="action-card" id="btnExport"><span class="ico">⬇️</span><span><b>导出备份文件</b>
-          <small>账号 ${vault.accounts.length} 个 + 令牌 ${vault.tokens.length} 个，一个 JSON 文件</small></span></button>
+<small>账号 ${vault.accounts.length} 个 + 令牌 ${vault.tokens.length} 个，一个 JSON 文件</small></span></button>
         <button class="action-card" id="btnImport"><span class="ico">⬆️</span><span><b>从文件恢复</b>
-<small>支持本应用的备份、旧版账号/令牌备份、otpauth 文本</small></span></button>
+          <small>支持本应用的备份、旧版账号/令牌备份、otpauth 文本</small></span></button>
       </div>
       ${field('备份密码（选填）',
         `<input id="bkPass" type="password" placeholder="${encrypted ? '留空则使用当前主密码' : '留空则导出为明文 JSON'}" autocomplete="new-password">`)}
@@ -1183,11 +1374,11 @@ function openSettings(){
       <div class="btn-row">
         <button class="btn" id="btnSetPwd">${encrypted ? '更换主密码' : '设置主密码'}</button>
         ${encrypted ? '<button class="btn ghost" id="btnLockNow">立即锁定</button><button class="btn danger-ghost" id="btnOffPwd">关闭加密</button>' : ''}
-      </div>
+</div>
       <p class="hint">设置主密码后，账号与令牌都会加密写入本机；下次打开需要输入密码解锁。</p>
      </section>
      <section class="sect">
-<h3>其它</h3>
+      <h3>其它</h3>
       <div class="btn-row"><button class="btn danger-ghost" id="btnWipe">清空全部数据</button></div>
       <p class="hint">清空会删除本机保存的全部账号与令牌，建议先导出备份。</p>
      </section>
@@ -1206,9 +1397,10 @@ function openSettings(){
 
 async function doExport(root){
   const typed = (root.querySelector('#bkPass').value || '').trim();
-  const pwd = typed || vPassword || '';
+const pwd = typed || vPassword || '';
   if (pwd && pwd.length < 6) return toast('备份密码至少 6 位');
-const payload = { app: '安全管家', v: 2, exportedAt: new Date().toISOString(), accounts: vault.accounts, tokens: vault.tokens };
+
+  const payload = { app: '安全管家', v: 2, exportedAt: new Date().toISOString(), accounts: vault.accounts, tokens: vault.tokens };
   const name = '安全管家备份-' + stamp() + '.json';
 
   if (!pwd){
@@ -1230,8 +1422,8 @@ function detectPayload(obj){
   if (Array.isArray(obj)) return { accounts: obj, tokens: [] };
   if (Array.isArray(obj.items)) return { accounts: obj.items, tokens: [] };
   if (Array.isArray(obj.accounts) || Array.isArray(obj.tokens)) return { accounts: obj.accounts || [], tokens: obj.tokens || [] };
-  if (obj.data && (obj.data.accounts || obj.data.tokens)) return { accounts: obj.data.accounts || [], tokens: obj.data.tokens || [] };
-return null;
+if (obj.data && (obj.data.accounts || obj.data.tokens)) return { accounts: obj.data.accounts || [], tokens: obj.data.tokens || [] };
+  return null;
 }
 
 async function parseBackup(text){
@@ -1255,7 +1447,7 @@ async function parseBackup(text){
         const payload = detectPayload(await decryptJSON(obj, pwd));
         if (!payload) throw new Error('备份内容无法识别');
         return payload;
-      } catch (e) {
+} catch (e) {
         if (e.message !== 'BAD_PASSWORD') throw e;
       }
     }
@@ -1263,7 +1455,7 @@ async function parseBackup(text){
   }
 
   const payload = detectPayload(obj);
-if (!payload) throw new Error('无法识别的备份格式');
+  if (!payload) throw new Error('无法识别的备份格式');
   return payload;
 }
 
@@ -1285,12 +1477,12 @@ function importPayload(payload, overwrite){
       const k = (a.name + '::' + a.account).toLowerCase();
       if (accKeys.has(k)) continue;
       accKeys.add(k);
-      vault.accounts.push({ ...a, id: uid() });
+vault.accounts.push({ ...a, id: uid() });
       addedAcc++;
     }
 
     const tokKeys = new Set(vault.tokens.map(t => t.secret + '::' + t.account));
-for (const t of toks){
+    for (const t of toks){
       const k = t.secret + '::' + t.account;
       if (tokKeys.has(k)) continue;
       try { base32Decode(t.secret); } catch (e) { skipped++; continue; }
@@ -1320,11 +1512,11 @@ $('fileInput').addEventListener('change', e => {
       closeAllModals();
       const parts = [];
       if (r.addedAcc) parts.push(`账号 ${r.addedAcc} 个`);
-      if (r.addedTok) parts.push(`令牌 ${r.addedTok} 个`);
+if (r.addedTok) parts.push(`令牌 ${r.addedTok} 个`);
       let msg = r.overwrite
         ? '已覆盖导入：' + (parts.join('、') || '无有效数据')
         : (parts.length ? '已导入 ' + parts.join('、') : '没有新的数据可导入');
-if (r.skipped) msg += `，跳过 ${r.skipped} 条无效密钥`;
+      if (r.skipped) msg += `，跳过 ${r.skipped} 条无效密钥`;
       toast(msg);
     } catch (err) {
       if (err && err.message === 'CANCEL') return;
@@ -1351,14 +1543,14 @@ async function setMasterPassword(){
   await persist();
   closeAllModals();
   toast('主密码已设置，数据已加密');
-  renderStats();
+renderStats();
 }
 
 async function turnOffEncryption(){
   const ok = await askConfirm({
     title: '关闭加密',
     message: '关闭后，账号与令牌会以<b style="color:var(--text)">明文</b>保存在本机，打开页面也不再需要密码。确定关闭？',
-ok: '关闭加密'
+    ok: '关闭加密'
   });
   if (!ok) return;
   vKey = null; vSalt = null; vPassword = null;
@@ -1394,14 +1586,15 @@ function lockVault(){
   $('appRoot').hidden = true;
   $('lock').hidden = false;
   $('pwUnlock').value = '';
-  $('lockErr').textContent = '';
+$('lockErr').textContent = '';
   setTimeout(() => { try { $('pwUnlock').focus(); } catch (e) {} }, 120);
 }
 
 async function unlock(){
   const pw = $('pwUnlock').value;
   if (!pw){ $('lockErr').textContent = '请输入主密码'; return; }
-let raw = null;
+
+  let raw = null;
   try { raw = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) {}
   if (!raw || raw.enc !== 'AES-GCM'){ $('lockErr').textContent = '本机数据不存在或已损坏'; return; }
 
@@ -1421,7 +1614,7 @@ let raw = null;
     toast('已解锁');
   } catch (e) {
     $('lockErr').textContent = '密码错误，或数据已损坏';
-  } finally {
+} finally {
     btn.disabled = false;
     btn.textContent = '解锁';
   }
@@ -1432,7 +1625,7 @@ function applyVault(data){
   data = data || {};
   vault = {
     accounts: (Array.isArray(data.accounts) ? data.accounts : []).map(normalizeAccount),
-tokens: (Array.isArray(data.tokens) ? data.tokens : []).map(normalizeToken).filter(t => !!t.secret)
+    tokens: (Array.isArray(data.tokens) ? data.tokens : []).map(normalizeToken).filter(t => !!t.secret)
   };
   keyCache = {};
 }
@@ -1453,7 +1646,7 @@ function migrateLegacy(){
       const o = JSON.parse(raw);
       if (o && o.enc === 'none' && o.data && Array.isArray(o.data.tokens) && o.data.tokens.length){
         tokens = o.data.tokens.map(normalizeToken);
-        found = true;
+found = true;
       }
     }
   } catch (e) {}
@@ -1467,7 +1660,7 @@ function boot(){
   try { raw = localStorage.getItem(STORE_KEY); } catch (e) {}
 
   if (!raw){
-const legacy = migrateLegacy();
+    const legacy = migrateLegacy();
     applyVault(legacy);
     if (legacy.found) persist().then(() => toast('已从旧版本导入数据'));
     renderAll();
@@ -1496,7 +1689,7 @@ const legacy = migrateLegacy();
   }
 
   applyVault(obj.data || obj);
-  renderAll();
+renderAll();
   startTicker();
 }
 
@@ -1505,7 +1698,7 @@ function switchTab(tab){
   state.tab = tab;
   $('tabs').querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   $('viewAcc').hidden = tab !== 'accounts';
-$('viewTok').hidden = tab !== 'tokens';
+  $('viewTok').hidden = tab !== 'tokens';
   $('btnAdd').textContent = tab === 'accounts' ? '＋ 新增账号' : '＋ 添加令牌';
   $('search').placeholder = tab === 'accounts' ? '搜索名称、账号、分类、备注…' : '搜索服务、账号…';
   if (tab === 'tokens') tick();
@@ -1540,7 +1733,7 @@ $('search').addEventListener('input', e => {
   rerender();
 });
 $('clearSearch').addEventListener('click', () => {
-$('search').value = '';
+  $('search').value = '';
   state.query = '';
   $('clearSearch').hidden = true;
   rerender();
@@ -1558,7 +1751,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape'){
     if (overlays.length) return closeModal();
     if (drawerOpen()) closeDrawer();
-    return;
+return;
   }
   if (e.key === '/' && document.activeElement !== $('search') && !overlays.length && !drawerOpen()){
     e.preventDefault();
@@ -1568,6 +1761,7 @@ document.addEventListener('keydown', e => {
 
 /* ========== 日夜模式 ========== */
 const currentTheme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+
 function applyTheme(t, save){
   document.documentElement.dataset.theme = t;
   document.documentElement.style.colorScheme = t;
