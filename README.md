@@ -10,6 +10,7 @@
 1. [书签有效性检测](./Tool/书签有效性检测.html)
 1. [全屏显示字幕](./Tool/全屏显示字幕.html)
 1. [出勤和薪资计算](./Tool/出勤和薪资计算.html)
+1. [密码管理](./Tool/密码管理.html)
 1. [将本地html文件发布到独立GithubPages](./Tool/将本地html文件发布到独立GithubPages.html)
 1. [本地文本编辑器-正则-使用规范](./Tool/本地文本编辑器-正则-使用规范.html)
 1. [本地文本编辑器](./Tool/本地文本编辑器.html)
