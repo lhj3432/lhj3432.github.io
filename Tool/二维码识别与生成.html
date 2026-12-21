@@ -264,12 +264,13 @@
   }
   textarea::placeholder{color:var(--muted)}
   textarea:focus{border-color:var(--brand-line);background:var(--fill-2);box-shadow:0 0 0 3px var(--brand-soft)}
-  .opts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
-  .opt{display:flex;flex-direction:column;gap:4px}
-  .opt label{font-size:11px;color:var(--muted);font-weight:600}
+  .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:11px}
+  .opt{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .opt label{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap}
   select,input[type=color]{
     appearance:none;border:1px solid var(--line);border-radius:9px;background:var(--fill);
-    padding:8px 9px;font:inherit;font-size:12.5px;color:var(--ink-2);outline:none;width:100%;
+    padding:8px 9px;font:inherit;font-size:12.5px;color:var(--ink-2);outline:none;
+    width:100%;min-width:0;
   }
   input[type=color]{height:34px;padding:4px;cursor:pointer}
   .qr-preview{
@@ -288,6 +289,7 @@
   /* 最近识别 */
   .section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
   .section-head h3{font-size:12.5px;margin:0;font-weight:700}
+  .head-actions{display:flex;align-items:center;gap:10px}
   .hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
   .hist li{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--fill)}
   .hist .t{font-size:12px;line-height:1.5;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
@@ -319,8 +321,9 @@
   footer{margin-top:18px;text-align:center;font-size:11px;color:var(--muted);line-height:1.8}
   @media (max-width:400px){
     .top h1{font-size:18px}
-    .opts{grid-template-columns:1fr}
     .wrap{padding:14px 11px 38px}
+    .opts{gap:7px}
+    select,input[type=color]{font-size:12px;padding:7px 7px}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -380,7 +383,13 @@
 
       <div class="section-head" style="display:none">
         <h3>最近识别</h3>
-        <span class="meta" id="histCount"></span>
+        <div class="head-actions">
+          <span class="meta" id="histCount"></span>
+          <button class="link" id="clearHistBtn" title="清空识别历史">
+            <svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V5.5A1.5 1.5 0 0 1 11 4h2a1.5 1.5 0 0 1 1.5 1.5V7"/><path d="M6.5 7l.8 11.2A2 2 0 0 0 9.3 20h5.4a2 2 0 0 0 2-1.8L17.5 7"/><path d="M10.5 11v5M13.5 11v5"/></svg>
+            清空
+          </button>
+        </div>
       </div>
       <ul class="hist" id="histList"></ul>
     </div>
@@ -13074,6 +13083,16 @@ var qrcode = function() {
       btn.addEventListener("click", function(){
         copyWithFeedback(btn, history[+btn.getAttribute("data-i")].text);
       });
+    });
+  }
+  var clearHistBtn = $("#clearHistBtn");
+  if (clearHistBtn){
+    clearHistBtn.addEventListener("click", function(){
+      if (!history.length){ toast("暂无识别记录"); return; }
+      history.length = 0;
+      saveHistory();
+      renderHistory();
+      toast("已清空识别记录");
     });
   }
 
