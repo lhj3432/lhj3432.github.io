@@ -20,6 +20,7 @@
 
 ---
 
+1. [GitLite-第三方Github客户端](./App/GitLite-第三方Github客户端.html)
 1. [Shizuku-精简版APP-仅无线调试启动](./App/Shizuku-精简版APP-仅无线调试启动.html)
 1. [Xime(曦码)输入法APP-离线精简版](./App/Xime(曦码)输入法APP-离线精简版.html)
 1. [本地文件管理APP-可编辑文本图片](./App/本地文件管理APP-可编辑文本图片.html)
